@@ -7,6 +7,8 @@ Jingle Web Jam 2026 hackathon projesi. Tam şartname: `PLAN.md`.
 - `npm test`: motor testleri (Vitest)
 - `npm run build`: tip kontrolü + üretim derlemesi (`dist/`)
 - `npm run preview`: derlenmiş sürümü yerelde aç
+- Yayın: `main` dalına push → GitHub Actions testleri çalıştırıp https://burakoztekin.github.io/aurora-26/ adresine yayınlar. (Netlify kredisi bitti; `public/_headers` yine de dursun.)
+- GitHub Pages başlık desteklemez: CSP ve referrer `vite.config.ts` içinde derlemede `<meta>` olarak eklenir.
 
 ## Değişmez kurallar
 - `src/engine/*` saf ve immutable: React'e bağımlı değil, girdiyi değiştirmez.
