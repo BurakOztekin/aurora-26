@@ -90,7 +90,7 @@ export function Sparkline({ values, tone = '#7dd3fc', label }: { values: number[
     .join(' ');
   const last = pts.split(' ').pop()!.split(',');
   return (
-    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={label}>
+    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" className="min-w-0 max-w-full shrink" role="img" aria-label={label}>
       <polyline points={pts} fill="none" stroke={tone} strokeWidth="1.6" strokeLinejoin="round" />
       <circle cx={last[0]} cy={last[1]} r="2.4" fill={tone} />
     </svg>

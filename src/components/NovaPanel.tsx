@@ -65,7 +65,7 @@ export function NovaPanel() {
                 </td>
                 {v.result ? (
                   <>
-                    <td className="num py-1.5 pr-2 text-right" title={formatDuration(v.durationMin!)}>
+                    <td className="num whitespace-nowrap py-1.5 pr-2 text-right" title={formatDuration(v.durationMin!)}>
                       {v.durationMin} dk
                     </td>
                     <td className="num py-1.5 pr-2 text-right">{v.arrival}</td>

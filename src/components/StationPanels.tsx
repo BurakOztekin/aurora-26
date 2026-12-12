@@ -41,7 +41,7 @@ export function ModuleGrid() {
                   <Bar value={ms.health} max={100} tone={ms.status === 'nominal' ? 'ok' : ms.status === 'critical' ? 'crit' : 'warn'} label={`${m.name} sağlık`} />
                 </div>
                 <div className="mt-1.5 flex items-end justify-between gap-1">
-                  <span className="num text-[12px]">
+                  <span className="num shrink-0 whitespace-nowrap text-[12px]">
                     {fmtValue(ms.reading, m.unit)}
                     <span className="text-muted"> / {fmtValue(m.nominal_reading, m.unit)}</span>
                   </span>
@@ -109,7 +109,7 @@ export function AlertsPanel() {
 export function BotsPanel() {
   const { state } = useStore();
   return (
-    <Panel title="Micro-botlar" icon="🤖" id="bots">
+    <Panel title="Mikro-botlar" icon="🤖" id="bots">
       <ul className="space-y-2">
         {data.bots.map((b) => {
           const bat = state.current.bots[b.id].battery;
