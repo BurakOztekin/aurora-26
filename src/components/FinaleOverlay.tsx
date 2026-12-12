@@ -1,9 +1,9 @@
 import { roleLabel } from '../data/labels';
 import { scenarioById } from '../data/scenarios';
-import { Component, lazy, Suspense, useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { Component, lazy, Suspense, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { data } from '../data/scenario';
 import { FAMILY_REPLIES } from '../data/story';
-import { gradeMission, whatIf, type WhatIfRow } from '../engine/nova';
+import { gradeMission, STAR_THRESHOLDS, whatIf, type Grade, type WhatIfRow } from '../engine/nova';
 import { clockAt, formatDuration } from '../engine/time';
 import { prefersReducedMotion, useStore } from '../state/store';
 
@@ -88,6 +88,75 @@ function WhatIfTable({ rows }: { rows: WhatIfRow[] }) {
   );
 }
 
+/** Görev karnesi; (i) düğmesi her kalemin nasıl hesaplandığını açar. */
+function ScoreCard({ grade }: { grade: Grade }) {
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
+  return (
+    <div className="mt-3 rounded-xl border border-gold/40 bg-gold/10 p-3">
+      <div className="flex items-center justify-between gap-2">
+        <span className="flex items-center gap-1.5 text-sm font-bold">
+          Görev karnesi · <span className="num text-gold">{grade.score}/100</span>
+          <button
+            type="button"
+            onClick={() => setOpen((o) => !o)}
+            aria-expanded={open}
+            aria-controls={panelId}
+            aria-label={open ? 'Puan ayrıntılarını gizle' : 'Puan ayrıntılarını göster'}
+            title="Puanlar nasıl hesaplandı?"
+            className={`pointer-events-auto inline-flex h-6 w-6 items-center justify-center rounded-full border text-[12px] font-bold italic leading-none ${
+              open ? 'border-gold bg-gold text-space-950' : 'border-gold/70 text-gold hover:bg-gold/20'
+            }`}
+          >
+            i
+          </button>
+        </span>
+        <span className="text-xl text-gold" aria-label={`${grade.stars} / 3 yıldız, ${grade.score} puan`}>
+          {'★'.repeat(grade.stars)}
+          <span className="text-muted">{'☆'.repeat(3 - grade.stars)}</span>
+        </span>
+      </div>
+      <ul className="mt-2 space-y-1 text-[11.5px]" aria-label="Puan dökümü">
+        {grade.parts.map((p) => (
+          <li key={p.id} className="grid grid-cols-[minmax(0,8.5rem)_minmax(0,1fr)_3.2rem] items-center gap-2">
+            <span className="text-muted">{p.id === 'family' ? `🎄 ${p.label}` : p.label}</span>
+            <span className="h-1.5 overflow-hidden rounded-full bg-space-950" aria-hidden="true">
+              <span className="block h-full rounded-full bg-gold" style={{ width: `${(p.points / p.max) * 100}%` }} />
+            </span>
+            <span className="num text-right">{p.id === 'family' ? `+${p.points}` : `${p.points}/${p.max}`}</span>
+          </li>
+        ))}
+      </ul>
+      {open && (
+        <div id={panelId} className="mt-2 rounded-lg border border-gold/30 bg-space-950/80 p-2.5 text-[11.5px]">
+          <p className="font-semibold text-gold">Puanlar nasıl hesaplandı?</p>
+          <dl className="mt-1.5 space-y-1.5">
+            {grade.parts.map((p) => (
+              <div key={p.id}>
+                <dt className="font-semibold">
+                  {p.label} <span className="num text-gold">{p.id === 'family' ? `+${p.points}` : `${p.points}/${p.max}`}</span>
+                </dt>
+                <dd className="text-muted">{p.detail}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-1.5 text-muted">
+            Her kalem tam sayıya yuvarlanır; toplam, görünen sayıların toplamıdır ({grade.parts.map((p) => p.points).join(' + ')} ={' '}
+            {grade.parts.reduce((a, p) => a + p.points, 0)}
+            {grade.parts.reduce((a, p) => a + p.points, 0) > grade.score ? `, 100 ile sınırlı → ${grade.score}` : ''}). Yıldız: ★★★ ≥ {STAR_THRESHOLDS.three}, ★★ ≥ {STAR_THRESHOLDS.two}, altı ★.
+          </p>
+        </div>
+      )}
+      <ul className="mt-2 space-y-0.5 text-[12px]">
+        {grade.lines.map((l) => (
+          <li key={l}>{l}</li>
+        ))}
+      </ul>
+      <p className="mt-1 text-[10.5px] text-muted">★★★ ≥ {STAR_THRESHOLDS.three} · ★★ ≥ {STAR_THRESHOLDS.two} · ★ altı. Puanlar aynı başlangıçtan mümkün olan en iyi sonuca göre ölçeklenir.</p>
+    </div>
+  );
+}
+
 const CONFETTI_COLORS = ['#fbbf24', '#7dd3fc', '#f8fafc', '#68d391'];
 
 export function FinaleOverlay() {
@@ -138,7 +207,7 @@ export function FinaleOverlay() {
           ))}
       </div>
 
-      <div className="relative mx-auto flex min-h-full max-w-5xl flex-col justify-end gap-4 p-4 pt-[50vh] pb-10 sm:p-6 sm:pt-[50vh] md:flex-row md:pt-6 md:items-end md:justify-between">
+      <div className="relative mx-auto flex min-h-full max-w-5xl flex-col justify-end gap-4 p-4 pt-[50vh] pb-10 sm:p-6 sm:pt-[50vh] md:max-w-none md:flex-row md:items-end md:justify-between md:px-8 md:pt-6">
         <div className="fade-in max-w-md rounded-2xl border border-gold/50 bg-space-950/75 p-5 backdrop-blur">
           <p className="text-[12px] font-semibold uppercase tracking-widest text-gold">Görev başarılı · <span lang="en">Mission: Home for Christmas</span></p>
           {state.scenarioId !== 'base' && (
@@ -169,36 +238,7 @@ export function FinaleOverlay() {
             <br />
             Kullanılan parçalar: {usedParts.join(', ')}
           </p>
-          {grade && (
-            <div className="mt-3 rounded-xl border border-gold/40 bg-gold/10 p-3">
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-bold">
-                  Görev karnesi · <span className="num text-gold">{grade.score}/100</span>
-                </span>
-                <span className="text-xl text-gold" aria-label={`${grade.stars} / 3 yıldız, ${grade.score} puan`}>
-                  {'★'.repeat(grade.stars)}
-                  <span className="text-muted">{'☆'.repeat(3 - grade.stars)}</span>
-                </span>
-              </div>
-              <ul className="mt-2 space-y-1 text-[11.5px]" aria-label="Puan dökümü">
-                {grade.parts.map((p) => (
-                  <li key={p.id} className="grid grid-cols-[minmax(0,8.5rem)_minmax(0,1fr)_3.2rem] items-center gap-2">
-                    <span className="text-muted">{p.id === 'family' ? `🎄 ${p.label}` : p.label}</span>
-                    <span className="h-1.5 overflow-hidden rounded-full bg-space-950" aria-hidden="true">
-                      <span className="block h-full rounded-full bg-gold" style={{ width: `${(p.points / p.max) * 100}%` }} />
-                    </span>
-                    <span className="num text-right">{p.id === 'family' ? `+${p.points}` : `${p.points}/${p.max}`}</span>
-                  </li>
-                ))}
-              </ul>
-              <ul className="mt-2 space-y-0.5 text-[12px]">
-                {grade.lines.map((l) => (
-                  <li key={l}>{l}</li>
-                ))}
-              </ul>
-              <p className="mt-1 text-[10.5px] text-muted">★★★ ≥ 85 · ★★ ≥ 70 · ★ altı. Puanlar aynı başlangıçtan mümkün olan en iyi sonuca göre ölçeklenir.</p>
-            </div>
-          )}
+          {grade && <ScoreCard grade={grade} />}
           {alternatives.length > 0 && <WhatIfTable rows={alternatives} />}
           <button
             type="button"
@@ -209,7 +249,7 @@ export function FinaleOverlay() {
           </button>
         </div>
 
-        <ul className="max-w-sm space-y-2">
+        <ul className="max-w-sm space-y-2 md:w-72 md:shrink-0">
           {data.crew.map((c, i) => (
             <li
               key={c.id}

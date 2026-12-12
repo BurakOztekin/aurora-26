@@ -347,6 +347,8 @@ export interface ScorePart {
   label: string;
   points: number;
   max: number;
+  /** Puanın nasıl hesaplandığı (ayrıntı paneli için, Türkçe) */
+  detail: string;
 }
 
 /** Yıldız eşikleri (puan ≥) */
@@ -380,13 +382,49 @@ export function gradeMission(data: Dataset, finalState: SimState): Grade | null 
   const ref = bestOutcomes(data);
   const minO2 = data.resources.minimum_oxygen_at_departure;
   const minE = data.resources.minimum_energy_at_departure;
+  const o2Margin = finalState.oxygen - minO2;
+  const o2Best = ref.maxOxygen - minO2;
+  const late = finalState.elapsedMin - ref.minTime;
+  const eMargin = finalState.energy - minE;
+  const eBest = ref.maxEnergy - minE;
   const parts: ScorePart[] = [
-    { id: 'oxygen', label: 'O₂ güvenlik payı', max: 40, points: 40 * clamp01((finalState.oxygen - minO2) / (ref.maxOxygen - minO2)) },
-    { id: 'time', label: 'Varış zamanı', max: 25, points: 25 * clamp01(1 - (finalState.elapsedMin - ref.minTime) / TIME_WINDOW_MIN) },
-    { id: 'energy', label: 'Enerji payı', max: 15, points: 15 * clamp01((finalState.energy - minE) / (ref.maxEnergy - minE)) },
-    { id: 'order', label: 'Sıralama verimliliği', max: 20, points: 20 * clamp01(finalState.oxygen / bestO2) },
+    {
+      id: 'oxygen',
+      label: 'O₂ güvenlik payı',
+      max: 40,
+      points: 40 * clamp01(o2Margin / o2Best),
+      detail: `Ayrılışta kalan O₂ ${finalState.oxygen}, alt sınır ${minO2} → pay ${o2Margin}. Bu senaryoda mümkün olan en büyük pay ${o2Best}. Hesap: 40 × ${o2Margin}/${o2Best}. En çok puan bu kalemde, çünkü tek gerçek tehlike oksijen.`,
+    },
+    {
+      id: 'time',
+      label: 'Varış zamanı',
+      max: 25,
+      points: 25 * clamp01(1 - late / TIME_WINDOW_MIN),
+      detail: `Onarım ${finalState.elapsedMin} dk sürdü; en hızlı plan ${ref.minTime} dk → ${late} dk geç. Her ${TIME_WINDOW_MIN / 25} dk gecikme 1 puan götürür (${TIME_WINDOW_MIN} dk gecikmede 0). Hesap: 25 × (1 − ${late}/${TIME_WINDOW_MIN}).`,
+    },
+    {
+      id: 'energy',
+      label: 'Enerji payı',
+      max: 15,
+      points: 15 * clamp01(eMargin / eBest),
+      detail: `Kalan enerji ${finalState.energy}, alt sınır ${minE} → pay ${eMargin}. Mümkün olan en büyük pay ${eBest}. Hesap: 15 × ${eMargin}/${eBest}. Hızlı filtre O₂ kazandırır ama enerji harcar; bu kalem o bedeli gösterir.`,
+    },
+    {
+      id: 'order',
+      label: 'Sıralama verimliliği',
+      max: 20,
+      points: 20 * clamp01(finalState.oxygen / bestO2),
+      detail: `Aynı görevlerle NOVA'nın bulduğu en iyi sıra ${bestO2} O₂ bırakıyor; sizin sıranız ${finalState.oxygen}. Hesap: 20 × ${finalState.oxygen}/${bestO2}. Yaşam desteği ne kadar erken onarılırsa O₂ o kadar yavaş tükenir.`,
+    },
   ];
-  if (done.includes('comms_fix')) parts.push({ id: 'family', label: 'Aile bağlantısı', max: FAMILY_BONUS, points: FAMILY_BONUS });
+  if (done.includes('comms_fix'))
+    parts.push({
+      id: 'family',
+      label: 'Aile bağlantısı',
+      max: FAMILY_BONUS,
+      points: FAMILY_BONUS,
+      detail: `İletişim onarıldığı için aileler canlı bağlandı: +${FAMILY_BONUS} bonus. Toplam puan 100'ü geçemez.`,
+    });
   // Her satır tam sayıya yuvarlanır; toplam, ekranda görünen sayıların toplamıdır.
   for (const p of parts) p.points = Math.round(p.points);
   const score = Math.min(100, parts.reduce((a, p) => a + p.points, 0));
