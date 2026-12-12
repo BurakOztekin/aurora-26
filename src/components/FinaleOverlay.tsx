@@ -87,7 +87,7 @@ export function FinaleOverlay() {
           ))}
       </div>
 
-      <div className="relative mx-auto flex min-h-full max-w-5xl flex-col justify-end gap-4 p-6 pb-10 md:flex-row md:items-end md:justify-between">
+      <div className="relative mx-auto flex min-h-full max-w-5xl flex-col justify-end gap-4 p-4 pt-[50vh] pb-10 sm:p-6 sm:pt-[50vh] md:flex-row md:pt-6 md:items-end md:justify-between">
         <div className="fade-in max-w-md rounded-2xl border border-gold/50 bg-space-950/75 p-5 backdrop-blur">
           <p className="text-[12px] font-semibold uppercase tracking-widest text-gold">Görev başarılı · <span lang="en">Mission: Home for Christmas</span></p>
           <h2 id="finale-title" ref={heading} tabIndex={-1} className="mt-1 text-2xl font-extrabold leading-tight outline-none">
@@ -96,18 +96,18 @@ export function FinaleOverlay() {
           <p className="mt-1 text-sm text-muted">
             Noel sabahı 06:00 hedefinden <strong className="text-snow">{formatDuration(early)}</strong> önce evde. 🎄
           </p>
-          <dl className="num mt-3 grid grid-cols-3 gap-2 text-center text-[12px]">
+          <dl className="mt-3 grid grid-cols-3 gap-2 text-center text-[12px]">
             <div className="rounded-lg border border-line p-2">
               <dt className="text-muted">Onarım süresi</dt>
-              <dd className="text-base font-bold">{s.elapsedMin} dk</dd>
+              <dd className="num text-base font-bold">{s.elapsedMin} dk</dd>
             </div>
             <div className="rounded-lg border border-line p-2">
               <dt className="text-muted">Kalan enerji</dt>
-              <dd className="text-base font-bold">{s.energy}</dd>
+              <dd className="num text-base font-bold">{s.energy}</dd>
             </div>
             <div className="rounded-lg border border-line p-2">
               <dt className="text-muted">Kalan O₂</dt>
-              <dd className="text-base font-bold">{s.oxygen}</dd>
+              <dd className="num text-base font-bold">{s.oxygen}</dd>
             </div>
           </dl>
           <p className="mt-2 text-[12px] text-muted">

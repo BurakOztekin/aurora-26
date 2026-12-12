@@ -15,7 +15,14 @@ export default function ReturnScene3D({ reducedMotion }: { reducedMotion: boolea
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(45, el.clientWidth / el.clientHeight, 0.1, 500);
+    // Dar (dikey) ekranda istasyon ve Dünya kadraja sığsın diye kamera geri çekilir.
+    const fitCamera = () => {
+      camera.aspect = el.clientWidth / el.clientHeight;
+      camera.position.z = Math.max(16, 8 / (Math.tan((camera.fov * Math.PI) / 360) * camera.aspect));
+      camera.updateProjectionMatrix();
+    };
     camera.position.set(0, 3, 16);
+    fitCamera();
 
     // Yıldızlar
     const starGeo = new THREE.BufferGeometry();
@@ -123,8 +130,7 @@ export default function ReturnScene3D({ reducedMotion }: { reducedMotion: boolea
     raf = requestAnimationFrame(frame);
 
     const onResize = () => {
-      camera.aspect = el.clientWidth / el.clientHeight;
-      camera.updateProjectionMatrix();
+      fitCamera();
       renderer.setSize(el.clientWidth, el.clientHeight);
     };
     window.addEventListener('resize', onResize);
@@ -145,5 +151,5 @@ export default function ReturnScene3D({ reducedMotion }: { reducedMotion: boolea
     };
   }, [reducedMotion]);
 
-  return <div ref={host} className="absolute inset-0" aria-hidden="true" />;
+  return <div ref={host} className="absolute inset-x-0 top-0 h-[52vh] md:inset-0 md:h-auto" aria-hidden="true" />;
 }
