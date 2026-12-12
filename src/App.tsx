@@ -23,6 +23,11 @@ export default function App() {
   return (
     <StoreProvider>
       <div className="starfield" aria-hidden="true" />
+      <div className="aurora" aria-hidden="true">
+        <div className="aurora-band b1" />
+        <div className="aurora-band b2" />
+        <div className="aurora-band b3" />
+      </div>
       <TwinkleStars />
       <Snowfall />
       <a href="#queue-title" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-ice focus:px-3 focus:py-1 focus:text-space-950">

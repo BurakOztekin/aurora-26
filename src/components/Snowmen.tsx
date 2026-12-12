@@ -42,7 +42,12 @@ function Snowman({ flip = false, scarf = '#2f855a', stripe = '#fbbf24' }: { flip
 
 export function SnowGround() {
   return (
-    <div className="relative mt-6 h-[120px] sm:h-[150px]" aria-hidden="true">
+    <div className="relative mt-6 h-[200px] sm:h-[260px]" aria-hidden="true">
+      <div className="aurora aurora-sky">
+        <div className="aurora-band b1" />
+        <div className="aurora-band b2" />
+        <div className="aurora-band b3" />
+      </div>
       <div className="snow-ground" />
       <div className="absolute bottom-1 left-[2%] h-[100px] sm:left-[4%] sm:h-[130px]">
         <Snowman />

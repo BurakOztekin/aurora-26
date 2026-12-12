@@ -53,8 +53,13 @@ export function TopBar() {
   const safe = data.crew.filter((c) => c.status === 'safe').length;
 
   return (
-    <header className="relative z-10 border-b border-line bg-space-950/85 backdrop-blur">
-      <div className="mx-auto flex max-w-[1680px] flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2.5">
+    <header className="relative z-10 overflow-hidden border-b border-line bg-space-950/85 backdrop-blur">
+      <div className="aurora aurora-header" aria-hidden="true">
+        <div className="aurora-band b1" />
+        <div className="aurora-band b2" />
+        <div className="aurora-band b3" />
+      </div>
+      <div className="relative mx-auto flex max-w-[1680px] flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2.5">
         <div className="mr-2 flex items-center gap-2.5">
           <svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true">
             <path d="M32 10 L46 34 H38 L50 52 H14 L26 34 H18 Z" fill="#2F855A" />
