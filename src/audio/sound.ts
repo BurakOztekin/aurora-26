@@ -9,12 +9,36 @@ export function isSoundEnabled(): boolean {
   return enabled;
 }
 
+/**
+ * Tarayıcı ses motorunu askıya alabilir (sekme arka plana geçince, uyku sonrası, başka uygulama sesi alınca;
+ * Safari'de "interrupted"). Her çalmadan önce ve her kullanıcı etkileşiminde yeniden başlatılır.
+ */
+function ensureRunning(): void {
+  if (ctx && ctx.state !== 'running') void ctx.resume().catch(() => {});
+}
+
+let gestureHooked = false;
+function hookGestures(): void {
+  if (gestureHooked || typeof window === 'undefined') return;
+  gestureHooked = true;
+  const wake = () => {
+    if (enabled) ensureRunning();
+  };
+  // Safari, askıdan çıkarmak için kullanıcı hareketi ister.
+  window.addEventListener('pointerdown', wake, true);
+  window.addEventListener('keydown', wake, true);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') wake();
+  });
+}
+
 export function setSoundEnabled(on: boolean): void {
   enabled = on;
   if (!on) return;
   try {
     ctx ??= new AudioContext();
-    void ctx.resume();
+    ensureRunning();
+    hookGestures();
   } catch {
     enabled = false;
   }
@@ -23,6 +47,7 @@ export function setSoundEnabled(on: boolean): void {
 /** Zil sesi: temel ton + yüksek armonik, hızlı sönümlenen zarf. */
 function bell(freq: number, at: number, dur = 0.9, vol = 0.12) {
   if (!ctx) return;
+  ensureRunning();
   const t0 = ctx.currentTime + at;
   const out = ctx.createGain();
   out.gain.setValueAtTime(0.0001, t0);
