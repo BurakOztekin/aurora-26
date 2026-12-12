@@ -156,6 +156,18 @@ export default function ReturnScene3D({ reducedMotion }: { reducedMotion: boolea
       return { line, start: 1500 + k * 4200, period: 8000 + k * 1700, from: new THREE.Vector3(), dir: new THREE.Vector3(1.4, -0.55, 0) };
     });
 
+    // İniş planı: Dünya zamana bağlı döner (kare hızından bağımsız), böylece varış anındaki
+    // açısı önceden bilinir. İniş noktası dokuda karaya denk gelecek şekilde seçilir ve oraya kıta çizilir.
+    const EARTH_R = 3.2;
+    const FLY_MS = reducedMotion ? 0 : 6500;
+    const SPIN = reducedMotion ? 0 : 0.05; // rad/sn (bir tur ≈ 2 dk)
+    const SHIP_SCALE = wide ? 1.1 : 0.9;
+    const LAND_LIFT = EARTH_R + 0.78 * SHIP_SCALE; // motor çanı yüzeye değsin
+    const arrivalDir = (wide ? new THREE.Vector3(1.9, 2.3, 1.7) : new THREE.Vector3(2.6, 3.0, 1.4)).normalize();
+    const UP = new THREE.Vector3(0, 1, 0);
+    // Dünya'nın yerel koordinatında iniş noktası: varış anında arrivalDir'e dönecek nokta
+    const landLocal = arrivalDir.clone().applyAxisAngle(UP, -SPIN * (FLY_MS / 1000));
+
     // Dünya: prosedürel doku (canvas)
     const cv = document.createElement('canvas');
     cv.width = 1024;
@@ -177,6 +189,27 @@ export default function ReturnScene3D({ reducedMotion }: { reducedMotion: boolea
         g.fillStyle = ['#2f855a', '#3f9d63', '#276749', '#a3a36b'][Math.floor(rnd() * 4)];
         g.beginPath();
         g.ellipse(cx + (rnd() - 0.5) * 150, cy + (rnd() - 0.5) * 90, 14 + rnd() * 46, 8 + rnd() * 28, rnd() * 3, 0, Math.PI * 2);
+        g.fill();
+      }
+    }
+    // İniş bölgesi: SphereGeometry UV eşlemesine göre (x = −cos φ·sin θ, y = cos θ, z = sin φ·sin θ)
+    {
+      const theta = Math.acos(landLocal.y);
+      let phi = Math.atan2(landLocal.z, -landLocal.x);
+      if (phi < 0) phi += Math.PI * 2;
+      const lx = (phi / (Math.PI * 2)) * 1024;
+      const ly = (theta / Math.PI) * 512;
+      const stretch = 1 / Math.max(0.3, Math.sin(theta)); // kutba yakın yatay gerilme
+      for (const off of [-1024, 0, 1024]) {
+        for (let i = 0; i < 16; i++) {
+          g.fillStyle = ['#2f855a', '#3f9d63', '#276749', '#a3a36b'][i % 4];
+          g.beginPath();
+          g.ellipse(lx + off + (rnd() - 0.5) * 70 * stretch, ly + (rnd() - 0.5) * 50, (26 + rnd() * 30) * stretch, 18 + rnd() * 20, rnd() * 3, 0, Math.PI * 2);
+          g.fill();
+        }
+        g.fillStyle = '#3f9d63';
+        g.beginPath();
+        g.ellipse(lx + off, ly, 42 * stretch, 30, 0, 0, Math.PI * 2);
         g.fill();
       }
     }
@@ -345,7 +378,7 @@ export default function ReturnScene3D({ reducedMotion }: { reducedMotion: boolea
     );
     topStar.position.set(0, 0.7, -0.015);
     ship.add(topStar);
-    ship.scale.setScalar(wide ? 1.1 : 0.9);
+    ship.scale.setScalar(SHIP_SCALE);
     scene.add(ship);
     const capsule = ship;
 
@@ -359,10 +392,11 @@ export default function ReturnScene3D({ reducedMotion }: { reducedMotion: boolea
     const curve = new THREE.QuadraticBezierCurve3(
       station.position.clone(),
       wide ? new THREE.Vector3(3, 7, 1) : new THREE.Vector3(2.5, 6, 2),
-      earth.position.clone().add(wide ? new THREE.Vector3(1.9, 2.3, 1.7) : new THREE.Vector3(2.6, 3.0, 1.4)),
+      earth.position.clone().addScaledVector(arrivalDir, LAND_LIFT),
     );
     const trailGeo = new THREE.BufferGeometry().setFromPoints(curve.getPoints(80));
-    const trail = new THREE.Line(trailGeo, new THREE.LineDashedMaterial({ color: 0xfbbf24, dashSize: 0.2, gapSize: 0.15 }));
+    const trailMat = new THREE.LineDashedMaterial({ color: 0xfbbf24, dashSize: 0.2, gapSize: 0.15, transparent: true });
+    const trail = new THREE.Line(trailGeo, trailMat);
     trail.computeLineDistances();
     trailGeo.setDrawRange(0, 0);
     scene.add(trail);
@@ -372,17 +406,36 @@ export default function ReturnScene3D({ reducedMotion }: { reducedMotion: boolea
     sun.position.set(8, 6, 10);
     scene.add(sun);
 
-    const DURATION = reducedMotion ? 0 : 6500;
+    const DURATION = FLY_MS;
     const t0 = performance.now();
     let raf = 0;
     const tangent = new THREE.Vector3();
+    const flightQ = new THREE.Quaternion();
+    const landQ = new THREE.Quaternion();
+    const surfaceDir = new THREE.Vector3();
     const frame = () => {
       const t = DURATION === 0 ? 1 : Math.min(1, (performance.now() - t0) / DURATION);
       const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-      capsule.position.copy(curve.getPoint(e));
-      curve.getTangent(e, tangent);
-      capsule.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), tangent.normalize());
-      trailGeo.setDrawRange(0, Math.floor(e * 81));
+      const now0 = performance.now();
+      const elapsed = (now0 - t0) / 1000;
+      earth.rotation.y = SPIN * elapsed;
+      if (t < 1) {
+        capsule.position.copy(curve.getPoint(e));
+        curve.getTangent(e, tangent);
+        flightQ.setFromUnitVectors(UP, tangent.normalize());
+        // Son çeyrekte araç döner: burun dışarı, motor yüzeye (iniş duruşu)
+        const k = Math.max(0, (t - 0.75) / 0.25);
+        landQ.setFromUnitVectors(UP, arrivalDir);
+        capsule.quaternion.copy(flightQ).slerp(landQ, k * k * (3 - 2 * k));
+        trailGeo.setDrawRange(0, Math.floor(e * 81));
+      } else {
+        // İndi: Dünya'nın yüzeyine sabit, onunla birlikte döner
+        surfaceDir.copy(landLocal).applyQuaternion(earth.quaternion);
+        capsule.position.copy(earth.position).addScaledVector(surfaceDir, LAND_LIFT);
+        capsule.quaternion.setFromUnitVectors(UP, surfaceDir);
+        trailGeo.setDrawRange(0, 81);
+        trailMat.opacity = Math.max(0, 1 - (now0 - t0 - DURATION) / 2500);
+      }
       glow.position.copy(capsule.position);
       // Yolculukta alev titrer, varışta söner
       flame.visible = t < 1;
@@ -413,7 +466,6 @@ export default function ReturnScene3D({ reducedMotion }: { reducedMotion: boolea
         // Işık zinciri sırayla yanıp söner
         bulbs.forEach((m, k) => m.color.setHex(Math.floor(now / 450 + k) % 4 === 0 ? 0x334155 : BULB_COLORS[k % BULB_COLORS.length]));
         topStar.rotation.y += 0.03;
-        earth.rotation.y += 0.0015;
         clouds.rotation.y += 0.0007;
         station.rotation.z += 0.001;
         const a = performance.now() * 0.00005;
