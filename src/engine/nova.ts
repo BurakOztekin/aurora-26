@@ -355,7 +355,7 @@ export const STAR_THRESHOLDS = { three: 85, two: 70 } as const;
 const TIME_WINDOW_MIN = 50;
 const FAMILY_BONUS = 10;
 
-const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
+const clamp01 = (x: number) => (Number.isFinite(x) ? Math.max(0, Math.min(1, x)) : 1);
 
 /** Aynı başlangıçtan mümkün olan en iyi değerler (4 varyant): puanlar buna göre ölçeklenir. */
 function bestOutcomes(data: Dataset) {
@@ -441,6 +441,8 @@ export const OPTIMAL_QUEUE: Command[] = [
 export interface WhatIfRow {
   id: string;
   label: string;
+  /** Bu başlangıçta ayrılışa götüren bir sıra var mı */
+  feasible: boolean;
   /** Kullanıcının seçtiği görev setiyle aynı varyant mı */
   mine: boolean;
   durationMin: number;
@@ -460,12 +462,16 @@ export function whatIf(data: Dataset, finalState: SimState): WhatIfRow[] {
   const rows: WhatIfRow[] = [];
   for (const v of VARIANTS) {
     const r = solve(data, start, { forbid: v.forbid, require: v.require });
-    if (!r) continue;
-    const fs = r.finalState;
     const mine = v.forbid.every((f) => !done.includes(f)) && v.require.every((q) => done.includes(q));
+    if (!r) {
+      rows.push({ id: v.id, label: v.label, feasible: false, mine, durationMin: 0, arrival: '', energy: 0, oxygen: 0, dMin: 0, dEnergy: 0, dOxygen: 0 });
+      continue;
+    }
+    const fs = r.finalState;
     rows.push({
       id: v.id,
       label: v.label,
+      feasible: true,
       mine,
       durationMin: fs.elapsedMin,
       arrival: clockAt(data, fs.elapsedMin + data.mission.return_duration_min),

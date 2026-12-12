@@ -44,7 +44,16 @@ export interface Dataset {
 }
 
 export const RAW_DATASET: string = raw;
-export const data: Dataset = JSON.parse(raw) as Dataset;
+/** Ortak temel senaryo (space_station.json, değiştirilmez). */
+export const BASE_DATA: Dataset = JSON.parse(raw) as Dataset;
+/**
+ * Etkin veri seti. Varsayılan temel senaryodur; ileri seviye senaryo seçilince
+ * yalnızca başlangıç kaynakları farklı, kuralları aynı bir kopya ile değiştirilir (bkz. scenarios.ts).
+ */
+export let data: Dataset = BASE_DATA;
+export function setActiveData(d: Dataset): void {
+  data = d;
+}
 
 /** Masaüstündeki orijinal space_station.json dosyasının SHA-256 özeti. */
 export const EXPECTED_DATA_SHA256 = '3fbd2a7819eabf2f8966b89bf8dafcd22897342dbd4fc22523201c9791b7f22d';

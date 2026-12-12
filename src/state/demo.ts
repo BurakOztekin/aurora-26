@@ -1,6 +1,7 @@
 import type { Dispatch } from 'react';
 import { TRAP_QUEUE } from '../data/story';
 import { OPTIMAL_QUEUE } from '../engine/nova';
+import { activateScenario } from '../data/scenarios';
 import { prefersReducedMotion, type Action, type AppState } from './store';
 
 /**
@@ -32,7 +33,9 @@ export async function runDemo(dispatch: Dispatch<Action>, getState: () => AppSta
   const say = (caption: string) => dispatch({ type: 'DEMO_CAPTION', caption });
 
   try {
-    dispatch({ type: 'RESET' });
+    // Demo her zaman ortak temel senaryoyla oynar.
+    activateScenario('base');
+    dispatch({ type: 'SET_SCENARIO', id: 'base' });
     focusPanel('alerts');
     say('1/4 · Başlangıç: 3 kritik arıza. Yaşam destek arızalı, oksijen 2/dk tükeniyor. Kök neden güç hattı.');
     await wait(4500);

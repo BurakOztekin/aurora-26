@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useReducer, useRef, type Dispatch, type ReactNode } from 'react';
 import { actionById, botById, data, moduleById } from '../data/scenario';
 import { MILESTONE_CREW } from '../data/story';
+import { scenarioById, type ScenarioId } from '../data/scenarios';
 import { createInitialState } from '../engine/state';
 import { executeCommand, simulatePlan } from '../engine/plan';
 import { depart } from '../engine/launch';
@@ -49,6 +50,7 @@ export interface AppState {
   focusAction: string | null;
   demoCaption: string | null;
   log: LogEntry[];
+  scenarioId: ScenarioId;
 }
 
 export type Action =
@@ -71,7 +73,9 @@ export type Action =
   | { type: 'SET_FILTER'; moduleId: string | null }
   | { type: 'HIGHLIGHT'; actionId: string | null }
   | { type: 'FOCUS_ACTION'; actionId: string | null }
-  | { type: 'DEMO_CAPTION'; caption: string | null };
+  | { type: 'DEMO_CAPTION'; caption: string | null }
+  /** Önce activateScenario(id) çağrılmış olmalı. */
+  | { type: 'SET_SCENARIO'; id: ScenarioId };
 
 let toastSeq = 1;
 
@@ -91,6 +95,7 @@ const initialApp = (): AppState => ({
   focusAction: null,
   demoCaption: null,
   log: [],
+  scenarioId: 'base',
 });
 
 const label = (cmd: Command) =>
@@ -185,7 +190,7 @@ function reducer(s: AppState, a: Action): AppState {
       return pushToast({ ...s, current: prev, history: s.history.slice(0, -1) }, 'info', 'Geri alındı', 'Son komut geri alındı.');
     }
     case 'RESET':
-      return pushToast({ ...initialApp(), demoCaption: s.demoCaption }, 'info', 'Simülasyon sıfırlandı', '24 Aralık 22:00 UTC, başlangıç durumu.');
+      return pushToast({ ...initialApp(), demoCaption: s.demoCaption, scenarioId: s.scenarioId }, 'info', 'Simülasyon sıfırlandı', '24 Aralık 22:00 UTC, başlangıç durumu.');
     case 'DEPART': {
       const r = depart(data, s.current);
       if (!r.ok) return pushToast(s, 'warn', 'Ayrılış reddedildi', r.failed.map((f) => f.label).join(', '));
@@ -201,6 +206,15 @@ function reducer(s: AppState, a: Action): AppState {
         'depart',
         'Kapsül ayrıldı',
         `Ayrılış ${clockAt(data, r.state.elapsedMin)} UTC → varış ${clockAt(data, r.arrivalMin)} UTC. Ayrılış onayı insan tarafından verildi.`,
+      );
+    }
+    case 'SET_SCENARIO': {
+      const sc = scenarioById(a.id);
+      return pushToast(
+        { ...initialApp(), demoCaption: s.demoCaption, scenarioId: sc.id },
+        'info',
+        `Senaryo: ${sc.name}`,
+        sc.id === 'base' ? 'Ortak başlangıç durumu, 22:00 UTC.' : `${sc.change}. ${sc.summary}`,
       );
     }
     case 'NOTIFY':

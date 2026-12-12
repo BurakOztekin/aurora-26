@@ -4,6 +4,7 @@ import { oxygenRate } from '../engine/state';
 import { clockAt, formatDuration } from '../engine/time';
 import { useStore } from '../state/store';
 import { runDemo, stopDemo } from '../state/demo';
+import { activateScenario, SCENARIOS, type ScenarioId } from '../data/scenarios';
 import { isSoundEnabled, playLight, setSoundEnabled } from '../audio/sound';
 
 function useAnimatedMinute(): number {
@@ -76,7 +77,27 @@ export function TopBar() {
         <Stat label="Oksijen" value={`${s.oxygen}`} sub={`tüketim ${rate}/dk ${rate > 1 ? '· arızalı' : '· normal'} · ≥ ${r.minimum_oxygen_at_departure}`} tone={oxyTone} />
         <Stat label="Mürettebat" value={`${safe}/${data.crew.length}`} sub="güvende" tone="text-ok" />
 
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex flex-wrap items-center gap-2">
+          <label className="flex items-center gap-1.5 text-[12px] text-muted">
+            Senaryo
+            <select
+              value={state.scenarioId}
+              disabled={state.executing}
+              onChange={(e) => {
+                const id = e.target.value as ScenarioId;
+                if (demoOn) stopDemo(dispatch);
+                activateScenario(id);
+                dispatch({ type: 'SET_SCENARIO', id });
+              }}
+              className={`rounded-lg border bg-space-950 px-2 py-1.5 text-sm text-snow ${state.scenarioId === 'base' ? 'border-line' : 'border-warn/70'}`}
+            >
+              {SCENARIOS.map((sc) => (
+                <option key={sc.id} value={sc.id}>
+                  {sc.name}
+                </option>
+              ))}
+            </select>
+          </label>
           <label className="flex cursor-pointer items-center gap-1.5 text-[12px] text-muted">
             <input
               type="checkbox"

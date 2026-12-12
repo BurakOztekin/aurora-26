@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { playJingle, playLight, playReject, playTick } from '../audio/sound';
 import { checkLaunch } from '../engine/launch';
 import { stopDemo } from '../state/demo';
+import { scenarioById } from '../data/scenarios';
 import { data, EXPECTED_DATA_SHA256, RAW_DATASET } from '../data/scenario';
 import { decodePlanCode, encodePlanCode, hasSubtleCrypto, verifyDataset, type DatasetCheck } from '../security/integrity';
 import { useStore, type ToastLevel } from '../state/store';
@@ -94,6 +95,22 @@ export function Briefing() {
         <button type="button" onClick={() => setOpen(false)} aria-label="Brifingi kapat" className="ml-auto text-muted hover:text-snow">
           ✕
         </button>
+      </div>
+    </div>
+  );
+}
+
+/** İleri seviye senaryo seçiliyken ortak senaryodan ayrı olduğunu açıkça gösterir. */
+export function ScenarioBanner() {
+  const { state } = useStore();
+  if (state.scenarioId === 'base') return null;
+  const sc = scenarioById(state.scenarioId);
+  return (
+    <div role="note" className="relative z-10 border-b border-warn/40 bg-warn/10">
+      <div className="mx-auto flex max-w-[1680px] flex-wrap items-center gap-x-3 gap-y-0.5 px-4 py-1.5 text-[12.5px]">
+        <span className="font-semibold text-warn">⚠ İleri seviye senaryo: {sc.name.replace('İleri · ', '')}</span>
+        <span className="num text-warn">{sc.change}</span>
+        <span className="text-muted">{sc.summary} Kurallar aynı; ortak temel senaryodan ayrıdır.</span>
       </div>
     </div>
   );

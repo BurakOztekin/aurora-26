@@ -1,4 +1,5 @@
 import { roleLabel } from '../data/labels';
+import { scenarioById } from '../data/scenarios';
 import { Component, lazy, Suspense, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { data } from '../data/scenario';
 import { FAMILY_REPLIES } from '../data/story';
@@ -45,7 +46,7 @@ function WhatIfTable({ rows }: { rows: WhatIfRow[] }) {
   const mineBetter = rows.find((r) => r.mine)?.dOxygen ?? 0;
   return (
     <details open className="mt-3 rounded-xl border border-ice/40 bg-ice/5 p-3">
-      <summary className="cursor-pointer text-sm font-bold">Ne olurdu? · aynı başlangıçtan 4 alternatif</summary>
+      <summary className="cursor-pointer text-sm font-bold">Ne olurdu? · aynı başlangıçtan {rows.length} alternatif</summary>
       <table className="mt-2 w-full text-[12px]">
         <caption className="sr-only">Alternatif planların sizin sonucunuza göre farkı</caption>
         <thead className="text-left text-[10.5px] uppercase tracking-wider text-muted">
@@ -58,7 +59,13 @@ function WhatIfTable({ rows }: { rows: WhatIfRow[] }) {
           </tr>
         </thead>
         <tbody className="num">
-          {rows.map((r) => (
+          {rows.map((r) =>
+            !r.feasible ? (
+              <tr key={r.id} className="border-t border-line/60 text-muted">
+                <td className="py-1 pr-2 font-sans">{r.label}</td>
+                <td colSpan={4} className="py-1 text-right font-sans">— bu koşullarda ayrılışa götürmez</td>
+              </tr>
+            ) : (
             <tr key={r.id} className={`border-t border-line/60 ${r.mine ? 'bg-gold/10' : ''}`}>
               <td className="py-1 pr-2 font-sans">
                 {r.label}
@@ -69,7 +76,8 @@ function WhatIfTable({ rows }: { rows: WhatIfRow[] }) {
               <td className="py-1 pr-2 text-right">{r.mine ? r.energy - r.dEnergy : signed(r.dEnergy)}</td>
               <td className="py-1 text-right">{r.mine ? r.oxygen - r.dOxygen : signed(r.dOxygen)}</td>
             </tr>
-          ))}
+            ),
+          )}
         </tbody>
       </table>
       <p className="mt-1.5 text-[11px] text-muted">
@@ -133,6 +141,9 @@ export function FinaleOverlay() {
       <div className="relative mx-auto flex min-h-full max-w-5xl flex-col justify-end gap-4 p-4 pt-[50vh] pb-10 sm:p-6 sm:pt-[50vh] md:flex-row md:pt-6 md:items-end md:justify-between">
         <div className="fade-in max-w-md rounded-2xl border border-gold/50 bg-space-950/75 p-5 backdrop-blur">
           <p className="text-[12px] font-semibold uppercase tracking-widest text-gold">Görev başarılı · <span lang="en">Mission: Home for Christmas</span></p>
+          {state.scenarioId !== 'base' && (
+            <p className="mt-0.5 text-[12px] font-semibold text-warn">⚠ {scenarioById(state.scenarioId).name} · {scenarioById(state.scenarioId).change}</p>
+          )}
           <h2 id="finale-title" ref={heading} tabIndex={-1} className="mt-1 text-2xl font-extrabold leading-tight outline-none">
             Kapsül ayrıldı {clockAt(data, depart)} UTC → Varış {clockAt(data, arrivalMin)} UTC
           </h2>

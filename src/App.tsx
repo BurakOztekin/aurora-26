@@ -10,7 +10,7 @@ import { CrewPanel } from './components/CrewPanel';
 import { MissionLog } from './components/MissionLog';
 import { FinaleOverlay, preloadReturnScene } from './components/FinaleOverlay';
 import { useEffect } from 'react';
-import { Briefing, DemoCaption, Footer, Snowfall, SoundDirector, Toasts } from './components/Chrome';
+import { Briefing, DemoCaption, Footer, ScenarioBanner, Snowfall, SoundDirector, Toasts } from './components/Chrome';
 
 export default function App() {
   // Final sahnesi demo anında hazır olsun: sayfa açıldıktan 2 sn sonra arka planda indir.
@@ -28,6 +28,7 @@ export default function App() {
       </a>
       <TopBar />
       <Briefing />
+      <ScenarioBanner />
       <main className="relative z-10 mx-auto grid max-w-[1680px] grid-cols-[minmax(0,1fr)] gap-3 px-3 pt-3 [&>div]:min-w-0 lg:grid-cols-[minmax(280px,0.9fr)_minmax(420px,1.45fr)_minmax(300px,1fr)]">
         <div className="space-y-3">
           <AlertsPanel />

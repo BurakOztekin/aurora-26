@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { data } from '../data/scenario';
 import { TRAP_QUEUE } from '../data/story';
-import { adviseQueue, OPTIMAL_QUEUE, recommendVariants, type AdviceLevel } from '../engine/nova';
+import { adviseQueue, recommendVariants, type AdviceLevel } from '../engine/nova';
 import { formatDuration } from '../engine/time';
 import { useStore } from '../state/store';
 import { Panel } from './ui';
@@ -19,6 +19,7 @@ export function NovaPanel() {
   const s = state.current;
   const variants = useMemo(() => recommendVariants(data, s), [s]);
   const anyFeasible = variants.some((v) => v.result);
+  const best = variants.find((v) => v.recommended && v.result);
   const advice = useMemo(() => adviseQueue(data, s, state.queue, projection), [s, state.queue, projection]);
   const busy = state.executing || s.departed;
   const nothingDone = s.completed.length === 0;
@@ -62,7 +63,7 @@ export function NovaPanel() {
                   <div className="font-semibold">
                     {v.label} {v.recommended && <span className="text-gold">★ önerilen</span>}
                   </div>
-                  <div className="text-[11px] text-muted">{v.result ? v.note : 'Artık mümkün değil'}</div>
+                  <div className="text-[11px] text-muted">{v.result ? v.note : nothingDone ? 'Bu koşullarda mümkün değil' : 'Artık mümkün değil'}</div>
                 </td>
                 {v.result ? (
                   <>
@@ -101,6 +102,7 @@ export function NovaPanel() {
 
       <div className="mt-3 flex flex-wrap gap-2 border-t border-line pt-2">
         <span className="w-full text-[11px] uppercase tracking-wider text-muted">Senaryo ön ayarları (yalnızca kuyruğu doldurur)</span>
+        {state.scenarioId === 'base' && (
         <button
           type="button"
           disabled={busy || !nothingDone}
@@ -109,10 +111,14 @@ export function NovaPanel() {
         >
           ⚠ Tuzağı göster
         </button>
+        )}
         <button
           type="button"
-          disabled={busy || !nothingDone}
-          onClick={() => dispatch({ type: 'QUEUE_LOAD', cmds: OPTIMAL_QUEUE, label: 'Optimal plan (190 dk)' })}
+          disabled={busy || !nothingDone || !best}
+          onClick={() =>
+            best?.result &&
+            dispatch({ type: 'QUEUE_LOAD', cmds: best.result.commands, label: `NOVA'nın en iyi planı: ${best.label} (${best.durationMin} dk)` })
+          }
           className="rounded-md border border-ok/60 px-2 py-1 text-[12px] text-ok hover:bg-ok/10 disabled:opacity-40"
         >
           ✓ Optimal planı yükle
