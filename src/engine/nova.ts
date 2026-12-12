@@ -337,6 +337,38 @@ export interface Grade {
   usedEco: boolean;
   usedComms: boolean;
   lines: string[];
+  /** 100 üzerinden toplam puan ve dökümü */
+  score: number;
+  parts: ScorePart[];
+}
+
+export interface ScorePart {
+  id: 'oxygen' | 'time' | 'energy' | 'order' | 'family';
+  label: string;
+  points: number;
+  max: number;
+}
+
+/** Yıldız eşikleri (puan ≥) */
+export const STAR_THRESHOLDS = { three: 85, two: 70 } as const;
+/** Varış gecikmesi kaç dakikada zaman puanını sıfırlar */
+const TIME_WINDOW_MIN = 50;
+const FAMILY_BONUS = 10;
+
+const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
+const round1 = (x: number) => Math.round(x * 10) / 10;
+
+/** Aynı başlangıçtan mümkün olan en iyi değerler (4 varyant): puanlar buna göre ölçeklenir. */
+function bestOutcomes(data: Dataset) {
+  const start = createInitialState(data);
+  const finals = VARIANTS.map((v) => solve(data, start, { forbid: v.forbid, require: v.require })?.finalState).filter(
+    (x): x is SimState => !!x,
+  );
+  return {
+    minTime: Math.min(...finals.map((f) => f.elapsedMin)),
+    maxOxygen: Math.max(...finals.map((f) => f.oxygen)),
+    maxEnergy: Math.max(...finals.map((f) => f.energy)),
+  };
 }
 
 export function gradeMission(data: Dataset, finalState: SimState): Grade | null {
@@ -346,7 +378,19 @@ export function gradeMission(data: Dataset, finalState: SimState): Grade | null 
   if (!best) return null;
   const bestO2 = best.finalState.oxygen;
   const diff = bestO2 - finalState.oxygen;
-  const stars: 1 | 2 | 3 = diff <= 0 ? 3 : diff <= 50 ? 2 : 1;
+  const ref = bestOutcomes(data);
+  const minO2 = data.resources.minimum_oxygen_at_departure;
+  const minE = data.resources.minimum_energy_at_departure;
+  const parts: ScorePart[] = [
+    { id: 'oxygen', label: 'O₂ güvenlik payı', max: 40, points: 40 * clamp01((finalState.oxygen - minO2) / (ref.maxOxygen - minO2)) },
+    { id: 'time', label: 'Varış zamanı', max: 25, points: 25 * clamp01(1 - (finalState.elapsedMin - ref.minTime) / TIME_WINDOW_MIN) },
+    { id: 'energy', label: 'Enerji payı', max: 15, points: 15 * clamp01((finalState.energy - minE) / (ref.maxEnergy - minE)) },
+    { id: 'order', label: 'Sıralama verimliliği', max: 20, points: 20 * clamp01(finalState.oxygen / bestO2) },
+  ];
+  if (done.includes('comms_fix')) parts.push({ id: 'family', label: 'Aile bağlantısı', max: FAMILY_BONUS, points: FAMILY_BONUS });
+  for (const p of parts) p.points = round1(p.points);
+  const score = Math.min(100, Math.round(parts.reduce((a, p) => a + p.points, 0)));
+  const stars: 1 | 2 | 3 = score >= STAR_THRESHOLDS.three ? 3 : score >= STAR_THRESHOLDS.two ? 2 : 1;
   const usedFast = done.includes('life_fast');
   const usedEco = done.includes('life_eco');
   const usedComms = done.includes('comms_fix');
@@ -377,6 +421,8 @@ export function gradeMission(data: Dataset, finalState: SimState): Grade | null 
     usedEco,
     usedComms,
     lines,
+    score,
+    parts,
   };
 }
 

@@ -74,6 +74,20 @@ describe('görev karnesi', () => {
   it('optimal 3★', () => {
     expect(gradeMission(data, run(OPTIMAL_QUEUE))!.stars).toBe(3);
   });
+  it('puan dökümü: 5 plan farklı yıldız alır', () => {
+    const plan = (forbid: string[], require: string[] = []) =>
+      gradeMission(data, solve(data, createInitialState(data), { forbid, require })!.finalState)!;
+    const fast = plan(['life_eco', 'comms_fix']);
+    const fastComms = plan(['life_eco'], ['comms_fix']);
+    const eco = plan(['life_fast', 'comms_fix']);
+    const ecoComms = plan(['life_fast'], ['comms_fix']);
+    expect([fast.score, fast.stars]).toEqual([96, 3]);
+    expect([fastComms.score, fastComms.stars]).toEqual([86, 3]);
+    expect([eco.score, eco.stars]).toEqual([72, 2]);
+    expect([ecoComms.score, ecoComms.stars]).toEqual([63, 1]);
+    expect(fastComms.parts.find((p) => p.id === 'family')?.points).toBe(10);
+    expect(fast.parts.reduce((a, p) => a + p.max, 0)).toBe(100);
+  });
   it('yaşam destek geç → O₂ 95 → 1★', () => {
     const s = run([...FIVE, c('patch', 'life_fast'), c('scout', 'verify')]);
     expect(s.oxygen).toBe(95);

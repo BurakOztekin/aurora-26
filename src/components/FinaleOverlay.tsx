@@ -161,17 +161,31 @@ export function FinaleOverlay() {
           {grade && (
             <div className="mt-3 rounded-xl border border-gold/40 bg-gold/10 p-3">
               <div className="flex items-center justify-between">
-                <span className="text-sm font-bold">Görev karnesi</span>
-                <span className="text-xl text-gold" aria-label={`${grade.stars} / 3 yıldız`}>
+                <span className="text-sm font-bold">
+                  Görev karnesi · <span className="num text-gold">{grade.score}/100</span>
+                </span>
+                <span className="text-xl text-gold" aria-label={`${grade.stars} / 3 yıldız, ${grade.score} puan`}>
                   {'★'.repeat(grade.stars)}
                   <span className="text-muted">{'☆'.repeat(3 - grade.stars)}</span>
                 </span>
               </div>
-              <ul className="mt-1 space-y-0.5 text-[12px]">
+              <ul className="mt-2 space-y-1 text-[11.5px]" aria-label="Puan dökümü">
+                {grade.parts.map((p) => (
+                  <li key={p.id} className="grid grid-cols-[minmax(0,8.5rem)_minmax(0,1fr)_3.2rem] items-center gap-2">
+                    <span className="text-muted">{p.id === 'family' ? `🎄 ${p.label}` : p.label}</span>
+                    <span className="h-1.5 overflow-hidden rounded-full bg-space-950" aria-hidden="true">
+                      <span className="block h-full rounded-full bg-gold" style={{ width: `${(p.points / p.max) * 100}%` }} />
+                    </span>
+                    <span className="num text-right">{p.id === 'family' ? `+${p.points}` : `${Math.round(p.points)}/${p.max}`}</span>
+                  </li>
+                ))}
+              </ul>
+              <ul className="mt-2 space-y-0.5 text-[12px]">
                 {grade.lines.map((l) => (
                   <li key={l}>{l}</li>
                 ))}
               </ul>
+              <p className="mt-1 text-[10.5px] text-muted">★★★ ≥ 85 · ★★ ≥ 70 · ★ altı. Puanlar aynı başlangıçtan mümkün olan en iyi sonuca göre ölçeklenir.</p>
             </div>
           )}
           {alternatives.length > 0 && <WhatIfTable rows={alternatives} />}
