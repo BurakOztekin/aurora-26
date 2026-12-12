@@ -112,10 +112,10 @@ export function TopBar() {
             aria-pressed={sound}
             title="Noel sesleri (varsayılan kapalı)"
             onClick={() => {
-              const on = !sound;
-              setSoundEnabled(on);
-              setSound(on);
-              if (on) playLight(5);
+              const ok = setSoundEnabled(!sound);
+              setSound(ok);
+              if (ok) playLight(5);
+              else if (!sound) dispatch({ type: 'NOTIFY', level: 'warn', title: 'Ses açılamadı', text: 'Bu tarayıcı sayfa seslerini engelliyor.' });
             }}
             className="rounded-lg border border-line px-3 py-1.5 text-sm hover:bg-panel-2"
           >

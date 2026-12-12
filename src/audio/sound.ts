@@ -16,7 +16,7 @@ export function isSoundEnabled(): boolean {
  * Safari'de "interrupted"). Her çalmadan önce ve her kullanıcı etkileşiminde yeniden başlatılır.
  */
 function ensureRunning(): void {
-  if (ctx && ctx.state !== 'running') void ctx.resume().catch(() => {});
+  if (ctx && ctx.state !== 'running') ctx.resume().catch((e) => console.warn('[Aurora] Ses motoru başlatılamadı:', e));
 }
 
 let gestureHooked = false;
@@ -34,12 +34,16 @@ function hookGestures(): void {
   });
 }
 
-export function setSoundEnabled(on: boolean): void {
+/** Sesi açar/kapatır. Ses motoru başlatılamazsa false döner (düğme gerçek durumu gösterir). */
+export function setSoundEnabled(on: boolean): boolean {
   enabled = on;
-  if (!on) return;
+  if (!on) return false;
   try {
     if (!ctx) {
-      ctx = new AudioContext();
+      const Ctor: typeof AudioContext | undefined =
+        window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!Ctor) throw new Error('Bu tarayıcıda Web Audio yok');
+      ctx = new Ctor();
       const limiter = ctx.createDynamicsCompressor();
       limiter.threshold.value = -18;
       limiter.ratio.value = 20;
@@ -48,18 +52,34 @@ export function setSoundEnabled(on: boolean): void {
       limiter.release.value = 0.2;
       const gain = ctx.createGain();
       gain.gain.value = 1.2;
-      gain.connect(limiter).connect(ctx.destination);
+      gain.connect(limiter);
+      limiter.connect(ctx.destination);
       master = gain;
+      ctx.addEventListener('statechange', () => console.info('[Aurora] Ses motoru durumu:', ctx?.state));
     }
     ensureRunning();
     hookGestures();
-  } catch {
+    console.info('[Aurora] Ses açıldı. Motor:', ctx.state, '·', ctx.sampleRate, 'Hz');
+    return true;
+  } catch (e) {
+    console.warn('[Aurora] Ses açılamadı:', e);
     enabled = false;
+    return false;
   }
 }
 
 /** Zil sesi: temel ton + yüksek armonik, hızlı sönümlenen zarf. */
+let bellErrorLogged = false;
 function bell(freq: number, at: number, dur = 0.9, vol = 0.3) {
+  try {
+    bellInner(freq, at, dur, vol);
+  } catch (e) {
+    if (!bellErrorLogged) console.warn('[Aurora] Ses çalınamadı:', e);
+    bellErrorLogged = true;
+  }
+}
+
+function bellInner(freq: number, at: number, dur: number, vol: number) {
   if (!ctx || !master) return;
   ensureRunning();
   const t0 = ctx.currentTime + at;
@@ -78,7 +98,8 @@ function bell(freq: number, at: number, dur = 0.9, vol = 0.3) {
     const o = ctx.createOscillator();
     o.type = 'sine';
     o.frequency.value = freq * mult;
-    o.connect(g).connect(out);
+    o.connect(g);
+    g.connect(out);
     o.start(t0);
     o.stop(t0 + dur);
   }
