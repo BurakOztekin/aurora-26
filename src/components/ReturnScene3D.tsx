@@ -71,12 +71,19 @@ export default function ReturnScene3D({ reducedMotion }: { reducedMotion: boolea
     scene.add(station);
 
     // Kapsül
-    const capsule = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.6, 20), new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0x7a5a00 }));
+    const capsule = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.75, 24), new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0x9a6a00 }));
     scene.add(capsule);
+    // Kapsülün etrafında altın parıltı (varışta büyür)
+    const glow = new THREE.Mesh(
+      new THREE.SphereGeometry(0.6, 24, 24),
+      new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.25, blending: THREE.AdditiveBlending, depthWrite: false }),
+    );
+    scene.add(glow);
+    // Varış noktası: Dünya'nın kameraya bakan üst-sağ yüzünün hemen dışında, panellerin üstünde kalır
     const curve = new THREE.QuadraticBezierCurve3(
       station.position.clone(),
-      new THREE.Vector3(2.5, 5.5, 1),
-      earth.position.clone().add(new THREE.Vector3(1.6, 2.3, 1.6)),
+      new THREE.Vector3(2.5, 6, 2),
+      earth.position.clone().add(new THREE.Vector3(2.6, 3.0, 1.4)),
     );
     const trailGeo = new THREE.BufferGeometry().setFromPoints(curve.getPoints(80));
     const trail = new THREE.Line(trailGeo, new THREE.LineDashedMaterial({ color: 0xfbbf24, dashSize: 0.2, gapSize: 0.15 }));
@@ -100,6 +107,9 @@ export default function ReturnScene3D({ reducedMotion }: { reducedMotion: boolea
       curve.getTangent(e, tangent);
       capsule.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), tangent.normalize());
       trailGeo.setDrawRange(0, Math.floor(e * 81));
+      glow.position.copy(capsule.position);
+      const pulse = reducedMotion ? 0 : Math.sin(performance.now() * 0.004) * 0.12;
+      glow.scale.setScalar(1 + (t >= 1 ? 0.5 : 0) + pulse);
       if (!reducedMotion) {
         earth.rotation.y += 0.0015;
         station.rotation.z += 0.001;

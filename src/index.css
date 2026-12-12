@@ -26,6 +26,7 @@ body {
   color: var(--color-snow);
   font-family: var(--font-sans);
   font-size: 15px;
+  overflow-x: clip;
 }
 
 .num {

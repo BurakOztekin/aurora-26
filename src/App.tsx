@@ -20,7 +20,7 @@ export default function App() {
       </a>
       <TopBar />
       <Briefing />
-      <main className="relative z-10 mx-auto grid max-w-[1680px] gap-3 px-3 pt-3 lg:grid-cols-[minmax(280px,0.9fr)_minmax(420px,1.45fr)_minmax(300px,1fr)]">
+      <main className="relative z-10 mx-auto grid max-w-[1680px] grid-cols-[minmax(0,1fr)] gap-3 px-3 pt-3 [&>div]:min-w-0 lg:grid-cols-[minmax(280px,0.9fr)_minmax(420px,1.45fr)_minmax(300px,1fr)]">
         <div className="space-y-3">
           <AlertsPanel />
           <ModuleGrid />

@@ -58,7 +58,7 @@ export function ReadinessTree() {
       id="tree"
       right={<span className={`num text-[12px] font-bold ${launch.ready ? 'text-gold' : 'text-muted'}`}>{lit}/{launch.checks.length} ışık</span>}
     >
-      <div className="grid grid-cols-[150px_1fr] gap-3">
+      <div className="grid grid-cols-[minmax(110px,150px)_minmax(0,1fr)] gap-3">
         <svg viewBox="0 0 200 210" className="w-full" role="img" aria-label={`Hazırlık ağacı: ${lit} / ${launch.checks.length} koşul sağlandı${launch.ready ? ', yıldız yandı' : ''}`}>
           <rect x="90" y="182" width="20" height="22" rx="3" fill="#7c4a24" />
           <path d="M100 30 L150 100 H128 L172 175 H28 L72 100 H50 Z" fill="#2F855A" stroke="#68d391" strokeOpacity="0.35" />
