@@ -39,6 +39,10 @@ body {
   outline-offset: 2px;
   border-radius: 6px;
 }
+/* Programatik odak alan başlıklar (tabindex=-1) çerçeve göstermez */
+[tabindex='-1']:focus-visible {
+  outline: none;
+}
 
 /* ---------- Yıldızlı arka plan ---------- */
 .starfield {

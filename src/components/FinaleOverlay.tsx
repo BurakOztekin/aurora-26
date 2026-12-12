@@ -6,12 +6,20 @@ import { gradeMission } from '../engine/nova';
 import { clockAt, formatDuration } from '../engine/time';
 import { prefersReducedMotion, useStore } from '../state/store';
 
-const ReturnScene3D = lazy(() => import('./ReturnScene3D'));
+const loadScene = () => import('./ReturnScene3D');
+const ReturnScene3D = lazy(loadScene);
+/** 3D dosyasını (≈545 kB) final açılmadan önce, sayfa sakinleşince indir. */
+export function preloadReturnScene() {
+  loadScene().catch(() => {});
+}
 
 class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() {
     return { failed: true };
+  }
+  componentDidCatch(error: unknown) {
+    console.warn('[Aurora] 3D sahne açılamadı, 2D final gösteriliyor:', error);
   }
   render() {
     return this.state.failed ? null : this.props.children;
@@ -21,8 +29,11 @@ class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean
 function webglAvailable(): boolean {
   try {
     const c = document.createElement('canvas');
-    return !!(c.getContext('webgl2') || c.getContext('webgl'));
-  } catch {
+    const ok = !!(c.getContext('webgl2') || c.getContext('webgl'));
+    if (!ok) console.warn('[Aurora] Bu tarayıcıda WebGL yok; 3D sahne atlandı.');
+    return ok;
+  } catch (e) {
+    console.warn('[Aurora] WebGL denetimi başarısız:', e);
     return false;
   }
 }

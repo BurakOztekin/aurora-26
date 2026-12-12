@@ -7,10 +7,17 @@ import { ResourceChart } from './components/ResourceChart';
 import { NovaPanel } from './components/NovaPanel';
 import { ReadinessTree } from './components/ReadinessTree';
 import { CrewPanel } from './components/CrewPanel';
-import { FinaleOverlay } from './components/FinaleOverlay';
+import { FinaleOverlay, preloadReturnScene } from './components/FinaleOverlay';
+import { useEffect } from 'react';
 import { Briefing, Footer, Snowfall, Toasts } from './components/Chrome';
 
 export default function App() {
+  // Final sahnesi demo anında hazır olsun: sayfa açıldıktan 2 sn sonra arka planda indir.
+  useEffect(() => {
+    const t = window.setTimeout(preloadReturnScene, 2000);
+    return () => window.clearTimeout(t);
+  }, []);
+
   return (
     <StoreProvider>
       <div className="starfield" aria-hidden="true" />
