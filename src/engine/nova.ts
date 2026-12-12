@@ -253,7 +253,7 @@ export function adviseQueue(data: Dataset, state: SimState, queue: Command[], pr
       : '';
     out.push({
       level: 'critical',
-      text: `⛔ Dönüşsüz nokta: ${ponrIndex + 1}. adım «${name(data, queue[ponrIndex].action_id)}» sonrası eve dönüş imkânsız.${rescueText}`,
+      text: `Dönüşsüz nokta: ${ponrIndex + 1}. adım «${name(data, queue[ponrIndex].action_id)}» sonrası eve dönüş imkânsız.${rescueText}`,
     });
   }
 
