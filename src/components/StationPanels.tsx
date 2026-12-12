@@ -124,7 +124,7 @@ export function BotsPanel() {
               </div>
               <div className="text-[12px] text-muted">{b.skills.map((s) => SKILL_LABEL[s]).join(' · ')}</div>
               <div className="mt-1 flex items-center gap-2">
-                <Bar value={bat} max={b.battery_units} tone={bat < 10 ? 'crit' : bat < 20 ? 'warn' : 'ice'} label={`${b.name} batarya`} />
+                <Bar value={bat} max={b.battery_units} tone={bat < 20 ? 'warn' : 'ice'} label={`${b.name} batarya`} />
                 <span className="num w-14 text-right text-[12px]">
                   {bat}/{b.battery_units}
                 </span>

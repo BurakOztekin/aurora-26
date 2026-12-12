@@ -18,6 +18,7 @@ export function NovaPanel() {
   const { state, dispatch, projection } = useStore();
   const s = state.current;
   const variants = useMemo(() => recommendVariants(data, s), [s]);
+  const anyFeasible = variants.some((v) => v.result);
   const advice = useMemo(() => adviseQueue(data, s, state.queue, projection), [s, state.queue, projection]);
   const busy = state.executing || s.departed;
   const nothingDone = s.completed.length === 0;
@@ -72,6 +73,9 @@ export function NovaPanel() {
                     <td className="num py-1.5 pr-2 text-right">{v.energy}</td>
                     <td className="num py-1.5 pr-2 text-right">{v.oxygen}</td>
                     <td className="py-1.5 text-right">
+                      {v.result.commands.length === 0 ? (
+                        <span className="whitespace-nowrap text-[11.5px] text-ok">✓ hazır</span>
+                      ) : (
                       <button
                         type="button"
                         disabled={busy}
@@ -81,11 +85,12 @@ export function NovaPanel() {
                       >
                         Yükle
                       </button>
+                      )}
                     </td>
                   </>
                 ) : (
-                  <td colSpan={5} className="py-1.5 text-right text-[11.5px] text-crit">
-                    ⛔ çözüm yok
+                  <td colSpan={5} className={`py-1.5 text-right text-[11.5px] ${anyFeasible ? 'text-muted' : 'text-crit'}`}>
+                    {anyFeasible ? '— uygulanamaz' : '⛔ çözüm yok'}
                   </td>
                 )}
               </tr>
