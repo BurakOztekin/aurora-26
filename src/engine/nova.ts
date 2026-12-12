@@ -356,7 +356,6 @@ const TIME_WINDOW_MIN = 50;
 const FAMILY_BONUS = 10;
 
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
-const round1 = (x: number) => Math.round(x * 10) / 10;
 
 /** Aynı başlangıçtan mümkün olan en iyi değerler (4 varyant): puanlar buna göre ölçeklenir. */
 function bestOutcomes(data: Dataset) {
@@ -388,8 +387,9 @@ export function gradeMission(data: Dataset, finalState: SimState): Grade | null 
     { id: 'order', label: 'Sıralama verimliliği', max: 20, points: 20 * clamp01(finalState.oxygen / bestO2) },
   ];
   if (done.includes('comms_fix')) parts.push({ id: 'family', label: 'Aile bağlantısı', max: FAMILY_BONUS, points: FAMILY_BONUS });
-  for (const p of parts) p.points = round1(p.points);
-  const score = Math.min(100, Math.round(parts.reduce((a, p) => a + p.points, 0)));
+  // Her satır tam sayıya yuvarlanır; toplam, ekranda görünen sayıların toplamıdır.
+  for (const p of parts) p.points = Math.round(p.points);
+  const score = Math.min(100, parts.reduce((a, p) => a + p.points, 0));
   const stars: 1 | 2 | 3 = score >= STAR_THRESHOLDS.three ? 3 : score >= STAR_THRESHOLDS.two ? 2 : 1;
   const usedFast = done.includes('life_fast');
   const usedEco = done.includes('life_eco');

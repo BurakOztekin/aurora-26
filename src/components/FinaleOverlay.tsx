@@ -176,7 +176,7 @@ export function FinaleOverlay() {
                     <span className="h-1.5 overflow-hidden rounded-full bg-space-950" aria-hidden="true">
                       <span className="block h-full rounded-full bg-gold" style={{ width: `${(p.points / p.max) * 100}%` }} />
                     </span>
-                    <span className="num text-right">{p.id === 'family' ? `+${p.points}` : `${Math.round(p.points)}/${p.max}`}</span>
+                    <span className="num text-right">{p.id === 'family' ? `+${p.points}` : `${p.points}/${p.max}`}</span>
                   </li>
                 ))}
               </ul>

@@ -83,8 +83,9 @@ describe('görev karnesi', () => {
     const ecoComms = plan(['life_fast'], ['comms_fix']);
     expect([fast.score, fast.stars]).toEqual([96, 3]);
     expect([fastComms.score, fastComms.stars]).toEqual([86, 3]);
-    expect([eco.score, eco.stars]).toEqual([72, 2]);
-    expect([ecoComms.score, ecoComms.stars]).toEqual([63, 1]);
+    expect([eco.score, eco.stars]).toEqual([73, 2]);
+    expect([ecoComms.score, ecoComms.stars]).toEqual([62, 1]);
+    for (const g of [fast, fastComms, eco, ecoComms]) expect(g.score).toBe(g.parts.reduce((a, p) => a + p.points, 0));
     expect(fastComms.parts.find((p) => p.id === 'family')?.points).toBe(10);
     expect(fast.parts.reduce((a, p) => a + p.max, 0)).toBe(100);
   });
