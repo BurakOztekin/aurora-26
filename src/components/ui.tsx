@@ -19,7 +19,7 @@ export function Panel({
   return (
     <section
       aria-labelledby={id ? `${id}-title` : undefined}
-      className={`rounded-xl border border-line bg-panel/90 backdrop-blur-sm shadow-lg shadow-black/30 ${className}`}
+      className={`snowcap rounded-xl border border-line bg-panel/90 backdrop-blur-sm shadow-lg shadow-black/30 ${className}`}
     >
       <header className="flex items-center justify-between gap-2 border-b border-line px-3 py-2">
         <h2 id={id ? `${id}-title` : undefined} className="scroll-mt-24 text-[13px] font-semibold uppercase tracking-wider text-ice">

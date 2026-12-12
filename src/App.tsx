@@ -10,7 +10,7 @@ import { CrewPanel } from './components/CrewPanel';
 import { MissionLog } from './components/MissionLog';
 import { FinaleOverlay, preloadReturnScene } from './components/FinaleOverlay';
 import { useEffect } from 'react';
-import { Briefing, DemoCaption, Footer, ScenarioBanner, Snowfall, SoundDirector, Toasts } from './components/Chrome';
+import { Briefing, DemoCaption, Footer, ScenarioBanner, Snowfall, SoundDirector, Toasts, TwinkleStars } from './components/Chrome';
 
 export default function App() {
   // Final sahnesi demo anında hazır olsun: sayfa açıldıktan 2 sn sonra arka planda indir.
@@ -22,6 +22,7 @@ export default function App() {
   return (
     <StoreProvider>
       <div className="starfield" aria-hidden="true" />
+      <TwinkleStars />
       <Snowfall />
       <a href="#queue-title" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-ice focus:px-3 focus:py-1 focus:text-space-950">
         Plan kuyruğuna atla
@@ -48,6 +49,7 @@ export default function App() {
           <CrewPanel />
         </div>
       </main>
+      <div className="snow-ground" aria-hidden="true" />
       <Footer />
       <Toasts />
       <DemoCaption />

@@ -133,3 +133,136 @@ body {
 
 /* ince kaydırma çubuğu */
 .scroll-thin { scrollbar-width: thin; scrollbar-color: #26325a transparent; }
+
+/* ---------- Kış süsleri (yalnızca dekor; kırmızı yok) ---------- */
+/* Panel üstünde kar birikintisi: düzensiz beyaz tümsekler */
+.snowcap {
+  position: relative;
+}
+.snowcap::before {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  top: -6px;
+  left: 10px;
+  right: 10px;
+  height: 11px;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 22px 7px at 6% 100%, #f8fafc 60%, transparent 62%),
+    radial-gradient(ellipse 34px 9px at 18% 100%, #eef6ff 60%, transparent 62%),
+    radial-gradient(ellipse 18px 6px at 31% 100%, #f8fafc 60%, transparent 62%),
+    radial-gradient(ellipse 40px 10px at 47% 100%, #f1f7ff 60%, transparent 62%),
+    radial-gradient(ellipse 20px 6px at 63% 100%, #f8fafc 60%, transparent 62%),
+    radial-gradient(ellipse 30px 8px at 77% 100%, #eef6ff 60%, transparent 62%),
+    radial-gradient(ellipse 24px 7px at 93% 100%, #f8fafc 60%, transparent 62%);
+  filter: drop-shadow(0 1px 1px #0006);
+  opacity: 0.92;
+}
+/* Kar birikintisinden sarkan minik buz saçakları */
+.snowcap::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  top: 4px;
+  left: 14%;
+  width: 70%;
+  height: 7px;
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom, #e0f2fe 0, transparent 100%) 0 0 / 3px 7px no-repeat,
+    linear-gradient(to bottom, #e0f2fe 0, transparent 100%) 23% 0 / 2px 5px no-repeat,
+    linear-gradient(to bottom, #e0f2fe 0, transparent 100%) 51% 0 / 3px 8px no-repeat,
+    linear-gradient(to bottom, #e0f2fe 0, transparent 100%) 78% 0 / 2px 5px no-repeat,
+    linear-gradient(to bottom, #e0f2fe 0, transparent 100%) 100% 0 / 3px 6px no-repeat;
+  opacity: 0.7;
+}
+
+/* Üst çubuktaki Noel ışık zinciri */
+.garland {
+  position: relative;
+  height: 18px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.garland-wire {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 40px 10px at 50% 0, transparent 70%, #2f855a 72%, #2f855a 82%, transparent 84%) 0 0 / 80px 12px repeat-x;
+  opacity: 0.9;
+}
+.garland-bulb {
+  position: absolute;
+  top: 8px;
+  width: 6px;
+  height: 9px;
+  border-radius: 45% 45% 50% 50%;
+  transform: translateX(-50%);
+  animation: bulb-blink 2.8s ease-in-out infinite;
+}
+.garland-bulb::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: 1px;
+  width: 4px;
+  height: 3px;
+  border-radius: 1px;
+  background: #64748b;
+}
+@keyframes bulb-blink {
+  0%, 100% { opacity: 1; box-shadow: 0 0 6px 1px currentColor; }
+  50% { opacity: 0.45; box-shadow: none; }
+}
+
+/* Parlayan yıldızlar ve kayan yıldız */
+.twinkle-star {
+  position: fixed;
+  z-index: 0;
+  pointer-events: none;
+  color: #f8fafc;
+  line-height: 1;
+  animation: star-twinkle 3.5s ease-in-out infinite;
+  text-shadow: 0 0 6px #fde68a;
+}
+@keyframes star-twinkle {
+  0%, 100% { opacity: 0.15; transform: scale(0.6) rotate(0deg); }
+  50% { opacity: 0.95; transform: scale(1) rotate(45deg); }
+}
+.shooting-star {
+  position: fixed;
+  z-index: 0;
+  pointer-events: none;
+  width: 130px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, #e0f2fe 70%, #fff);
+  opacity: 0;
+  transform: rotate(-24deg);
+  animation: shoot 11s ease-in infinite;
+}
+@keyframes shoot {
+  0%, 88% { opacity: 0; translate: 0 0; }
+  89% { opacity: 1; }
+  96% { opacity: 0; translate: 360px 160px; }
+  100% { opacity: 0; translate: 360px 160px; }
+}
+
+/* Sayfa altındaki karlı zemin ve çam silüetleri */
+.snow-ground {
+  position: relative;
+  height: 70px;
+  margin-top: 24px;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 18% 40px at 10% 100%, #e2e8f0 98%, transparent 100%),
+    radial-gradient(ellipse 22% 48px at 38% 100%, #f1f5f9 98%, transparent 100%),
+    radial-gradient(ellipse 20% 38px at 66% 100%, #e2e8f0 98%, transparent 100%),
+    radial-gradient(ellipse 18% 44px at 92% 100%, #f1f5f9 98%, transparent 100%);
+  opacity: 0.16;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shooting-star { display: none; }
+  .twinkle-star { opacity: 0.6; }
+}

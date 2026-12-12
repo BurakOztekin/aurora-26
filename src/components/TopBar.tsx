@@ -1,3 +1,4 @@
+import { Garland } from './Chrome';
 import { useEffect, useState } from 'react';
 import { data } from '../data/scenario';
 import { oxygenRate } from '../engine/state';
@@ -159,6 +160,7 @@ export function TopBar() {
           </button>
         </div>
       </div>
+      <Garland />
     </header>
   );
 }

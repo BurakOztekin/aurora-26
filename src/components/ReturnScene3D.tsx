@@ -30,13 +30,131 @@ export default function ReturnScene3D({ reducedMotion }: { reducedMotion: boolea
     camera.position.set(0, 3, 16);
     fitCamera();
 
-    // Yıldızlar
-    const starGeo = new THREE.BufferGeometry();
-    const pos = new Float32Array(2000 * 3);
-    for (let i = 0; i < pos.length; i++) pos[i] = (Math.random() - 0.5) * 300;
-    starGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.5, sizeAttenuation: true }));
-    scene.add(stars);
+    // Yıldızlar: yumuşak yuvarlak doku, üç katman farklı hızda parlar (titreşim)
+    const dot = document.createElement('canvas');
+    dot.width = dot.height = 32;
+    const dg = dot.getContext('2d')!;
+    const rg = dg.createRadialGradient(16, 16, 0, 16, 16, 16);
+    rg.addColorStop(0, 'rgba(255,255,255,1)');
+    rg.addColorStop(0.3, 'rgba(255,255,255,0.8)');
+    rg.addColorStop(1, 'rgba(255,255,255,0)');
+    dg.fillStyle = rg;
+    dg.fillRect(0, 0, 32, 32);
+    const dotTex = new THREE.CanvasTexture(dot);
+    const textures: THREE.Texture[] = [dotTex];
+    const tints = [new THREE.Color(0xffffff), new THREE.Color(0xe0f2fe), new THREE.Color(0xfde68a), new THREE.Color(0xc7d2fe)];
+    const starLayers: THREE.PointsMaterial[] = [];
+    for (const [count, size] of [
+      [1400, 0.55],
+      [500, 0.9],
+      [120, 1.5],
+    ] as const) {
+      const geo = new THREE.BufferGeometry();
+      const p = new Float32Array(count * 3);
+      const col = new Float32Array(count * 3);
+      for (let i = 0; i < count; i++) {
+        p[i * 3] = (Math.random() - 0.5) * 300;
+        p[i * 3 + 1] = (Math.random() - 0.5) * 200;
+        p[i * 3 + 2] = -20 - Math.random() * 140;
+        const c = tints[Math.floor(Math.random() * tints.length)];
+        col.set([c.r, c.g, c.b], i * 3);
+      }
+      geo.setAttribute('position', new THREE.BufferAttribute(p, 3));
+      geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      const mat = new THREE.PointsMaterial({ size, map: dotTex, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+      starLayers.push(mat);
+      scene.add(new THREE.Points(geo, mat));
+    }
+
+    // Bulutsu (nebula): renkli, yumuşak ışık bulutları
+    const neb = document.createElement('canvas');
+    neb.width = 512;
+    neb.height = 256;
+    const ng = neb.getContext('2d')!;
+    for (const [x, y, r, c] of [
+      [170, 120, 130, 'rgba(125,211,252,0.35)'],
+      [290, 140, 150, 'rgba(167,139,250,0.30)'],
+      [380, 100, 110, 'rgba(104,211,145,0.22)'],
+      [240, 90, 90, 'rgba(251,191,36,0.15)'],
+    ] as const) {
+      const gr = ng.createRadialGradient(x, y, 0, x, y, r);
+      gr.addColorStop(0, c);
+      gr.addColorStop(1, 'rgba(0,0,0,0)');
+      ng.fillStyle = gr;
+      ng.fillRect(0, 0, 512, 256);
+    }
+    const nebTex = new THREE.CanvasTexture(neb);
+    textures.push(nebTex);
+    const nebula = new THREE.Sprite(new THREE.SpriteMaterial({ map: nebTex, transparent: true, opacity: 0.7, depthWrite: false, blending: THREE.AdditiveBlending }));
+    nebula.position.set(18, 14, -110);
+    nebula.scale.set(150, 75, 1);
+    scene.add(nebula);
+
+    // Uzak Güneş parıltısı
+    const sunGlowCv = document.createElement('canvas');
+    sunGlowCv.width = sunGlowCv.height = 128;
+    const sg = sunGlowCv.getContext('2d')!;
+    const sgr = sg.createRadialGradient(64, 64, 0, 64, 64, 64);
+    sgr.addColorStop(0, 'rgba(255,250,230,1)');
+    sgr.addColorStop(0.15, 'rgba(253,230,138,0.8)');
+    sgr.addColorStop(0.5, 'rgba(251,191,36,0.15)');
+    sgr.addColorStop(1, 'rgba(0,0,0,0)');
+    sg.fillStyle = sgr;
+    sg.fillRect(0, 0, 128, 128);
+    const sunGlowTex = new THREE.CanvasTexture(sunGlowCv);
+    textures.push(sunGlowTex);
+    const sunGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: sunGlowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    sunGlow.position.set(42, 30, -120);
+    sunGlow.scale.set(26, 26, 1);
+    scene.add(sunGlow);
+
+    // Halkalı gaz devi: bantlı doku + eğik halka
+    const band = document.createElement('canvas');
+    band.width = 64;
+    band.height = 256;
+    const bg = band.getContext('2d')!;
+    const bandColors = ['#fde68a', '#f5d48a', '#e8c27a', '#fcefc2', '#d9b26a', '#f8e3a5'];
+    for (let y = 0; y < 256; y += 16) {
+      bg.fillStyle = bandColors[(y / 16) % bandColors.length];
+      bg.fillRect(0, y, 64, 16);
+    }
+    const bandTex = new THREE.CanvasTexture(band);
+    bandTex.colorSpace = THREE.SRGBColorSpace;
+    textures.push(bandTex);
+    const giant = new THREE.Group();
+    giant.add(new THREE.Mesh(new THREE.SphereGeometry(3, 40, 40), new THREE.MeshStandardMaterial({ map: bandTex, roughness: 0.8 })));
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(4, 6.2, 64),
+      new THREE.MeshBasicMaterial({ color: 0xe9d8a6, transparent: true, opacity: 0.55, side: THREE.DoubleSide }),
+    );
+    ring.rotation.x = Math.PI / 2.4;
+    giant.add(ring);
+    giant.rotation.z = 0.35;
+    giant.position.set(wide ? 15 : 12, wide ? 12.5 : 16, -42);
+    scene.add(giant);
+
+    // Uzaktaki küçük gezegenler
+    const smallPlanets: THREE.Mesh[] = [];
+    for (const [x, y, z, r, color] of [
+      [26, 1, -58, 1.6, 0x93c5fd],
+      [-20, -11, -64, 1.2, 0xc4b5fd],
+      [-6, 16, -70, 0.9, 0x6ee7b7],
+    ] as const) {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(r, 28, 28), new THREE.MeshStandardMaterial({ color, roughness: 0.7 }));
+      m.position.set(x, y, z);
+      scene.add(m);
+      smallPlanets.push(m);
+    }
+
+    // Kayan yıldızlar: belirli aralıklarla gökyüzünü çizen ışık izleri
+    const meteors = Array.from({ length: 2 }, (_, k) => {
+      const geo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(-4, 1.6, 0)]);
+      geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array([1, 1, 1, 0.05, 0.1, 0.2]), 3));
+      const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending }));
+      line.visible = false;
+      scene.add(line);
+      return { line, start: 1500 + k * 4200, period: 8000 + k * 1700, from: new THREE.Vector3(), dir: new THREE.Vector3(1.4, -0.55, 0) };
+    });
 
     // Dünya: prosedürel doku (canvas)
     const cv = document.createElement('canvas');
@@ -95,6 +213,37 @@ export default function ReturnScene3D({ reducedMotion }: { reducedMotion: boolea
     );
     atmo.position.copy(earth.position);
     atmo.scale.copy(earth.scale);
+
+    // Ay: krater dokulu gri küre, Dünya'nın yakınında
+    const mc = document.createElement('canvas');
+    mc.width = 256;
+    mc.height = 128;
+    const mg = mc.getContext('2d')!;
+    mg.fillStyle = '#cbd5e1';
+    mg.fillRect(0, 0, 256, 128);
+    for (let i = 0; i < 45; i++) {
+      mg.fillStyle = i % 2 ? '#94a3b8' : '#a8b4c6';
+      mg.beginPath();
+      mg.arc(rnd() * 256, rnd() * 128, 2 + rnd() * 9, 0, Math.PI * 2);
+      mg.fill();
+    }
+    const moonTex = new THREE.CanvasTexture(mc);
+    moonTex.colorSpace = THREE.SRGBColorSpace;
+    textures.push(moonTex);
+    const moon = new THREE.Mesh(new THREE.SphereGeometry(0.75, 32, 32), new THREE.MeshStandardMaterial({ map: moonTex, roughness: 1 }));
+    moon.position.copy(earth.position).add(wide ? new THREE.Vector3(-4.2, 3.4, -4) : new THREE.Vector3(2.8, 5.6, -4));
+    scene.add(moon);
+
+    // Asteroitler: yavaşça dönen küçük kayalar
+    const rockMat = new THREE.MeshStandardMaterial({ color: 0x8b8f99, roughness: 1, flatShading: true });
+    const rocks: THREE.Mesh[] = [];
+    for (let i = 0; i < 7; i++) {
+      const r = new THREE.Mesh(new THREE.IcosahedronGeometry(0.12 + rnd() * 0.22, 0), rockMat);
+      r.position.set(-2 + rnd() * 14, -5 + rnd() * 4, -6 - rnd() * 8);
+      r.scale.set(1, 0.6 + rnd() * 0.5, 0.8);
+      scene.add(r);
+      rocks.push(r);
+    }
     scene.add(atmo);
 
     // İstasyon
@@ -153,7 +302,50 @@ export default function ReturnScene3D({ reducedMotion }: { reducedMotion: boolea
     flame.rotation.x = Math.PI; // uç geriye baksın
     flame.position.y = -1.05;
     ship.add(flame);
-    ship.scale.setScalar(0.85);
+    // Noel süsleri: kapsül ve servis modülü çevresinde yanıp sönen ışık zinciri,
+    // kenetlenme ağzında çelenk, burunda altın yıldız (kırmızı yok)
+    const BULB_COLORS = [0xfbbf24, 0x68d391, 0x7dd3fc, 0xf8fafc];
+    const bulbs: THREE.MeshBasicMaterial[] = [];
+    const bulbGeo = new THREE.SphereGeometry(0.032, 10, 10);
+    for (const [y, r, n] of [
+      [0.16, 0.315, 18],
+      [-0.42, 0.33, 20],
+    ] as const) {
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2;
+        const mat = new THREE.MeshBasicMaterial({ color: BULB_COLORS[i % BULB_COLORS.length] });
+        const b = new THREE.Mesh(bulbGeo, mat);
+        // ışıklar hafifçe sarkan bir zincir gibi dizilir
+        b.position.set(Math.cos(a) * r, y - 0.025 * Math.abs(Math.sin(a * 3)), Math.sin(a) * r);
+        ship.add(b);
+        bulbs.push(mat);
+      }
+    }
+    const wreath = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.035, 10, 28), new THREE.MeshStandardMaterial({ color: 0x2f855a, roughness: 0.8 }));
+    wreath.rotation.x = Math.PI / 2;
+    wreath.position.y = 0.5;
+    ship.add(wreath);
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      const berry = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 8), goldFoil);
+      berry.position.set(Math.cos(a) * 0.12, 0.53, Math.sin(a) * 0.12);
+      ship.add(berry);
+    }
+    // Altın yıldız (2B yıldız şekli, kalınlıklı)
+    const starShape = new THREE.Shape();
+    for (let i = 0; i < 10; i++) {
+      const rr = i % 2 ? 0.045 : 0.11;
+      const a = (i / 10) * Math.PI * 2 + Math.PI / 2;
+      if (i === 0) starShape.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+      else starShape.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+    }
+    const topStar = new THREE.Mesh(
+      new THREE.ExtrudeGeometry(starShape, { depth: 0.03, bevelEnabled: false }),
+      new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xb7791f, metalness: 0.6, roughness: 0.3 }),
+    );
+    topStar.position.set(0, 0.7, -0.015);
+    ship.add(topStar);
+    ship.scale.setScalar(wide ? 1.1 : 0.9);
     scene.add(ship);
     const capsule = ship;
 
@@ -198,6 +390,29 @@ export default function ReturnScene3D({ reducedMotion }: { reducedMotion: boolea
       const pulse = reducedMotion ? 0 : Math.sin(performance.now() * 0.004) * 0.12;
       glow.scale.setScalar(1 + (t >= 1 ? 0.5 : 0) + pulse);
       if (!reducedMotion) {
+        const now = performance.now();
+        starLayers.forEach((m, k) => (m.opacity = 0.55 + 0.45 * Math.sin(now * (0.0012 + k * 0.0009) + k * 2)));
+        giant.rotation.y += 0.0008;
+        moon.rotation.y += 0.002;
+        smallPlanets.forEach((m) => (m.rotation.y += 0.003));
+        rocks.forEach((r, k) => {
+          r.rotation.x += 0.004 + k * 0.001;
+          r.rotation.y += 0.003;
+          r.position.x += 0.002;
+        });
+        for (const m of meteors) {
+          const local = now - t0 - m.start;
+          const phase = local < 0 ? -1 : (local % m.period) / 900;
+          if (phase >= 0 && phase <= 1) {
+            if (!m.line.visible) m.from.set(-6 + Math.random() * 22, 9 + Math.random() * 6, -25);
+            m.line.visible = true;
+            m.line.position.copy(m.from).addScaledVector(m.dir, phase * 14);
+            (m.line.material as THREE.LineBasicMaterial).opacity = Math.sin(phase * Math.PI);
+          } else m.line.visible = false;
+        }
+        // Işık zinciri sırayla yanıp söner
+        bulbs.forEach((m, k) => m.color.setHex(Math.floor(now / 450 + k) % 4 === 0 ? 0x334155 : BULB_COLORS[k % BULB_COLORS.length]));
+        topStar.rotation.y += 0.03;
         earth.rotation.y += 0.0015;
         clouds.rotation.y += 0.0007;
         station.rotation.z += 0.001;
@@ -227,6 +442,7 @@ export default function ReturnScene3D({ reducedMotion }: { reducedMotion: boolea
         else mat?.dispose();
       });
       earthTex.dispose();
+      textures.forEach((x) => x.dispose());
       cloudTex.dispose();
       renderer.dispose();
       renderer.domElement.remove();

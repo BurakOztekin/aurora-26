@@ -55,6 +55,63 @@ export function Toasts() {
   );
 }
 
+const GARLAND_COLORS = ['#fbbf24', '#68d391', '#7dd3fc', '#f8fafc'];
+
+/** Üst çubuğun altında Noel ışık zinciri (yalnızca dekor). */
+export function Garland() {
+  return (
+    <div className="garland" aria-hidden="true">
+      <div className="garland-wire" />
+      {Array.from({ length: 48 }, (_, i) => {
+        const c = GARLAND_COLORS[i % GARLAND_COLORS.length];
+        return (
+          <span
+            key={i}
+            className="garland-bulb"
+            style={{
+              left: `${(i + 0.5) * (100 / 48)}%`,
+              top: i % 2 ? '7px' : '9px',
+              background: c,
+              color: c,
+              animationDelay: `${(i % 7) * 0.4}s`,
+            }}
+          />
+        );
+      })}
+    </div>
+  );
+}
+
+/** Arka planda yavaşça parlayan yıldızlar ve ara sıra bir kayan yıldız. */
+export function TwinkleStars() {
+  const stars = useMemo(
+    () =>
+      Array.from({ length: 26 }, (_, i) => ({
+        left: (i * 37.7 + 5) % 100,
+        top: (i * 53.3 + 11) % 100,
+        size: 7 + (i % 4) * 3,
+        dur: 2.5 + (i % 5) * 0.9,
+        delay: -((i * 0.73) % 4),
+      })),
+    [],
+  );
+  return (
+    <div aria-hidden="true">
+      {stars.map((s, i) => (
+        <span
+          key={i}
+          className="twinkle-star"
+          style={{ left: `${s.left}%`, top: `${s.top}%`, fontSize: `${s.size}px`, animationDuration: `${s.dur}s`, animationDelay: `${s.delay}s` }}
+        >
+          ✦
+        </span>
+      ))}
+      <span className="shooting-star" style={{ left: '8%', top: '12%' }} />
+      <span className="shooting-star" style={{ left: '52%', top: '6%', animationDelay: '-5.5s', animationDuration: '13s' }} />
+    </div>
+  );
+}
+
 export function Snowfall() {
   const flakes = useMemo(
     () =>
