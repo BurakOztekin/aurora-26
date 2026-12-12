@@ -3,6 +3,8 @@ import { data } from '../data/scenario';
 import { oxygenRate } from '../engine/state';
 import { clockAt, formatDuration } from '../engine/time';
 import { useStore } from '../state/store';
+import { runDemo, stopDemo } from '../state/demo';
+import { isSoundEnabled, playLight, setSoundEnabled } from '../audio/sound';
 
 function useAnimatedMinute(): number {
   const { state } = useStore();
@@ -36,9 +38,11 @@ function Stat({ label, value, sub, tone = 'text-snow' }: { label: string; value:
 }
 
 export function TopBar() {
-  const { state, dispatch } = useStore();
+  const { state, dispatch, getState } = useStore();
   const s = state.current;
   const min = useAnimatedMinute();
+  const [sound, setSound] = useState(isSoundEnabled());
+  const demoOn = state.demoCaption !== null;
   const r = data.resources;
   const deadline = data.mission.departure_deadline_min;
   const remaining = deadline - min;
@@ -84,6 +88,38 @@ export function TopBar() {
           </label>
           <button
             type="button"
+            aria-pressed={sound}
+            title="Noel sesleri (varsayılan kapalı)"
+            onClick={() => {
+              const on = !sound;
+              setSoundEnabled(on);
+              setSound(on);
+              if (on) playLight(5);
+            }}
+            className="rounded-lg border border-line px-3 py-1.5 text-sm hover:bg-panel-2"
+          >
+            {sound ? '🔔 Ses açık' : '🔕 Ses kapalı'}
+          </button>
+          {demoOn ? (
+            <button
+              type="button"
+              onClick={() => stopDemo(dispatch)}
+              className="rounded-lg border border-gold/60 px-3 py-1.5 text-sm text-gold hover:bg-gold/10"
+            >
+              ■ Demoyu durdur
+            </button>
+          ) : (
+            <button
+              type="button"
+              title="Senaryoyu baştan sona otomatik oynatır: tuzak → NOVA planı → ayrılış"
+              onClick={() => void runDemo(dispatch, getState)}
+              className="rounded-lg border border-gold/60 px-3 py-1.5 text-sm text-gold hover:bg-gold/10"
+            >
+              ▶ Otomatik demo
+            </button>
+          )}
+          <button
+            type="button"
             onClick={() => dispatch({ type: 'UNDO' })}
             disabled={state.history.length === 0 || state.executing || s.departed}
             className="rounded-lg border border-line px-3 py-1.5 text-sm hover:bg-panel-2 disabled:opacity-40"
@@ -92,7 +128,10 @@ export function TopBar() {
           </button>
           <button
             type="button"
-            onClick={() => dispatch({ type: 'RESET' })}
+            onClick={() => {
+              if (demoOn) stopDemo(dispatch);
+              dispatch({ type: 'RESET' });
+            }}
             className="rounded-lg border border-ice/50 px-3 py-1.5 text-sm text-ice hover:bg-ice/10"
           >
             ⟲ Sıfırla

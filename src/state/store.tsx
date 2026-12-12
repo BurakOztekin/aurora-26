@@ -37,6 +37,7 @@ export interface AppState {
   filterModule: string | null;
   highlightAction: string | null;
   focusAction: string | null;
+  demoCaption: string | null;
 }
 
 export type Action =
@@ -58,7 +59,8 @@ export type Action =
   | { type: 'NOTIFY'; level: ToastLevel; title: string; text: string }
   | { type: 'SET_FILTER'; moduleId: string | null }
   | { type: 'HIGHLIGHT'; actionId: string | null }
-  | { type: 'FOCUS_ACTION'; actionId: string | null };
+  | { type: 'FOCUS_ACTION'; actionId: string | null }
+  | { type: 'DEMO_CAPTION'; caption: string | null };
 
 let toastSeq = 1;
 
@@ -76,6 +78,7 @@ const initialApp = (): AppState => ({
   filterModule: null,
   highlightAction: null,
   focusAction: null,
+  demoCaption: null,
 });
 
 const label = (cmd: Command) =>
@@ -160,7 +163,7 @@ function reducer(s: AppState, a: Action): AppState {
       return pushToast({ ...s, current: prev, history: s.history.slice(0, -1) }, 'info', 'Geri alındı', 'Son komut geri alındı.');
     }
     case 'RESET':
-      return pushToast(initialApp(), 'info', 'Simülasyon sıfırlandı', '24 Aralık 22:00 UTC, başlangıç durumu.');
+      return pushToast({ ...initialApp(), demoCaption: s.demoCaption }, 'info', 'Simülasyon sıfırlandı', '24 Aralık 22:00 UTC, başlangıç durumu.');
     case 'DEPART': {
       const r = depart(data, s.current);
       if (!r.ok) return pushToast(s, 'warn', 'Ayrılış reddedildi', r.failed.map((f) => f.label).join(', '));
@@ -183,6 +186,8 @@ function reducer(s: AppState, a: Action): AppState {
       return { ...s, highlightAction: a.actionId };
     case 'FOCUS_ACTION':
       return { ...s, focusAction: a.actionId, filterModule: null };
+    case 'DEMO_CAPTION':
+      return { ...s, demoCaption: a.caption, announcement: a.caption ?? s.announcement };
   }
 }
 
@@ -190,6 +195,8 @@ interface Ctx {
   state: AppState;
   dispatch: Dispatch<Action>;
   projection: PlanProjection;
+  /** Zaman uyumsuz akışlar (otomatik demo) için en güncel durum. */
+  getState: () => AppState;
 }
 
 const StoreCtx = createContext<Ctx | null>(null);
@@ -200,6 +207,8 @@ export const prefersReducedMotion = () =>
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, undefined, initialApp);
   const projection = useMemo(() => simulatePlan(data, state.current, state.queue), [state.current, state.queue]);
+  const latest = useRef(state);
+  latest.current = state;
 
   // Kuyruk çalıştırma durum makinesi
   const timer = useRef<number | undefined>(undefined);
@@ -229,7 +238,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [state.executing]);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
-  const value = useMemo(() => ({ state, dispatch, projection }), [state, projection]);
+  const getState = useMemo(() => () => latest.current, []);
+  const value = useMemo(() => ({ state, dispatch, projection, getState }), [state, projection, getState]);
   return <StoreCtx.Provider value={value}>{children}</StoreCtx.Provider>;
 }
 

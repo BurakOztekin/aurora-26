@@ -9,7 +9,7 @@ import { ReadinessTree } from './components/ReadinessTree';
 import { CrewPanel } from './components/CrewPanel';
 import { FinaleOverlay, preloadReturnScene } from './components/FinaleOverlay';
 import { useEffect } from 'react';
-import { Briefing, Footer, Snowfall, Toasts } from './components/Chrome';
+import { Briefing, DemoCaption, Footer, Snowfall, SoundDirector, Toasts } from './components/Chrome';
 
 export default function App() {
   // Final sahnesi demo anında hazır olsun: sayfa açıldıktan 2 sn sonra arka planda indir.
@@ -47,6 +47,8 @@ export default function App() {
       </main>
       <Footer />
       <Toasts />
+      <DemoCaption />
+      <SoundDirector />
       <FinaleOverlay />
     </StoreProvider>
   );

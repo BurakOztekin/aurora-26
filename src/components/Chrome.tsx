@@ -1,4 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { playJingle, playLight, playReject, playTick } from '../audio/sound';
+import { checkLaunch } from '../engine/launch';
+import { stopDemo } from '../state/demo';
 import { data, EXPECTED_DATA_SHA256, RAW_DATASET } from '../data/scenario';
 import { decodePlanCode, encodePlanCode, hasSubtleCrypto, verifyDataset, type DatasetCheck } from '../security/integrity';
 import { useStore, type ToastLevel } from '../state/store';
@@ -185,4 +188,49 @@ export function Footer() {
       </div>
     </footer>
   );
+}
+
+/** Otomatik demo sırasında ekranın üstünde anlatım altyazısı. */
+export function DemoCaption() {
+  const { state, dispatch } = useStore();
+  if (!state.demoCaption) return null;
+  return (
+    <div className="pointer-events-none fixed inset-x-0 top-3 z-30 flex justify-center px-3">
+      <div className="fade-in pointer-events-auto flex max-w-2xl items-start gap-3 rounded-xl border border-gold/60 bg-space-950/95 px-4 py-2.5 shadow-xl backdrop-blur">
+        <span aria-hidden="true" className="text-gold">▶</span>
+        <p className="text-[13.5px] leading-snug">
+          <strong className="text-gold">Otomatik demo · </strong>
+          {state.demoCaption}
+        </p>
+        <button
+          type="button"
+          onClick={() => stopDemo(dispatch)}
+          className="shrink-0 rounded-md border border-line px-2 py-0.5 text-[12px] text-muted hover:text-snow"
+        >
+          ■ Durdur
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** Durum değişikliklerini seslere çevirir (ses kapalıyken hiçbir şey çalmaz). */
+export function SoundDirector() {
+  const { state } = useStore();
+  const lit = useMemo(() => checkLaunch(data, state.current).checks.filter((c) => c.ok).length, [state.current]);
+  const prev = useRef({ lit, done: state.current.completed.length, finale: false, toast: 0 });
+
+  useEffect(() => {
+    const p = prev.current;
+    const done = state.current.completed.length;
+    const finale = state.finale !== null;
+    const lastToast = state.toasts[state.toasts.length - 1];
+    if (finale && !p.finale) playJingle();
+    else if (lit > p.lit) playLight(lit);
+    else if (done > p.done) playTick();
+    if (lastToast && lastToast.id !== p.toast && lastToast.level === 'warn' && lastToast.title.includes('reddedildi')) playReject();
+    prev.current = { lit, done, finale, toast: lastToast?.id ?? p.toast };
+  }, [lit, state.current, state.finale, state.toasts]);
+
+  return null;
 }

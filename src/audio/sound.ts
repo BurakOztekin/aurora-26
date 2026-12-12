@@ -1,0 +1,85 @@
+/**
+ * Noel sesleri: dosya veya ağ isteği yok, tarayıcının Web Audio motoruyla üretilir.
+ * Varsayılan kapalıdır; yalnızca kullanıcı "Ses" düğmesine basınca açılır.
+ */
+let ctx: AudioContext | null = null;
+let enabled = false;
+
+export function isSoundEnabled(): boolean {
+  return enabled;
+}
+
+export function setSoundEnabled(on: boolean): void {
+  enabled = on;
+  if (!on) return;
+  try {
+    ctx ??= new AudioContext();
+    void ctx.resume();
+  } catch {
+    enabled = false;
+  }
+}
+
+/** Zil sesi: temel ton + yüksek armonik, hızlı sönümlenen zarf. */
+function bell(freq: number, at: number, dur = 0.9, vol = 0.12) {
+  if (!ctx) return;
+  const t0 = ctx.currentTime + at;
+  const out = ctx.createGain();
+  out.gain.setValueAtTime(0.0001, t0);
+  out.gain.exponentialRampToValueAtTime(vol, t0 + 0.01);
+  out.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  out.connect(ctx.destination);
+  for (const [mult, level] of [
+    [1, 1],
+    [2.76, 0.25],
+    [5.4, 0.08],
+  ] as const) {
+    const g = ctx.createGain();
+    g.gain.value = level;
+    const o = ctx.createOscillator();
+    o.type = 'sine';
+    o.frequency.value = freq * mult;
+    o.connect(g).connect(out);
+    o.start(t0);
+    o.stop(t0 + dur);
+  }
+}
+
+// Pentatonik dizi (C majör): ışık yandıkça bir basamak yükselir.
+const SCALE = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51, 1567.98, 1760.0];
+
+/** Hazırlık ağacında bir ışık yandı. */
+export function playLight(index: number): void {
+  if (!enabled) return;
+  bell(SCALE[Math.max(0, Math.min(SCALE.length - 1, index - 1))], 0);
+}
+
+/** Görev tamamlandı: kısa, yumuşak tık. */
+export function playTick(): void {
+  if (!enabled) return;
+  bell(1318.51, 0, 0.25, 0.05);
+}
+
+/** Komut reddedildi: alçak, iki notalı inen ton (alarm değil, uyarı). */
+export function playReject(): void {
+  if (!enabled) return;
+  bell(392, 0, 0.35, 0.08);
+  bell(311.13, 0.14, 0.45, 0.08);
+}
+
+/** Kapsül ayrıldı: geleneksel "Jingle Bells" nakaratı (1857, kamu malı). */
+export function playJingle(): void {
+  if (!enabled) return;
+  const E = 659.25, G = 783.99, C = 523.25, D = 587.33;
+  const q = 0.24;
+  const notes: [number, number][] = [
+    [E, 1], [E, 1], [E, 2],
+    [E, 1], [E, 1], [E, 2],
+    [E, 1], [G, 1], [C, 1.5], [D, 0.5], [E, 4],
+  ];
+  let t = 0.15;
+  for (const [f, len] of notes) {
+    bell(f, t, Math.max(0.5, len * q * 1.6), 0.11);
+    t += len * q;
+  }
+}
