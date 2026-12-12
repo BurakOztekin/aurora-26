@@ -1,3 +1,4 @@
+import { SoundToggle } from './SoundToggle';
 import { useMemo } from 'react';
 import { actionById, data } from '../data/scenario';
 import { MODULE_ICON, PART_ICON, SEVERITY_LABEL, SKILL_LABEL } from '../data/labels';
@@ -62,7 +63,7 @@ export function AlertsPanel() {
   const pri = useMemo(() => prioritize(data, state.current), [state.current]);
   const diag = useMemo(() => diagnose(data), []);
   return (
-    <Panel title="Alarmlar · öncelik sırası" icon="🚨" id="alerts">
+    <Panel title="Alarmlar · öncelik sırası" icon="🚨" id="alerts" right={<SoundToggle compact />}>
       {pri.length === 0 ? (
         <p className="text-sm text-ok">✓ Açık alarm yok. Tüm modüller nominal.</p>
       ) : (

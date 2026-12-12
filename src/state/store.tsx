@@ -141,7 +141,7 @@ function runCommand(s: AppState, cmd: Command): { state: AppState; ok: boolean }
     }
   }
   for (const w of r.warnings) {
-    next = pushToast(next, w.code === 'POINT_OF_NO_RETURN' ? 'critical' : 'warn', 'NOVA uyarısı', w.message);
+    next = pushToast(next, w.code === 'POINT_OF_NO_RETURN' || w.code === 'RESERVE_OXYGEN' ? 'critical' : 'warn', 'NOVA uyarısı', w.message);
   }
   return { ok: true, state: next };
 }

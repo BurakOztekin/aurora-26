@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { playJingle, playLight, playReject, playTick } from '../audio/sound';
+import { initSound, playCriticalAlarm, playJingle, playLight, playReject, playTick } from '../audio/sound';
 import { checkLaunch } from '../engine/launch';
 import { stopDemo } from '../state/demo';
 import { scenarioById } from '../data/scenarios';
@@ -294,6 +294,16 @@ export function SoundDirector() {
   const lit = useMemo(() => checkLaunch(data, state.current).checks.filter((c) => c.ok).length, [state.current]);
   const prev = useRef({ lit, done: state.current.completed.length, finale: false, toast: 0 });
 
+  // Jingle Alarmı: tarayıcı sese izin verdiği ilk anda, açık kritik alarm varsa bir kez çalar.
+  const latest = useRef(state.current);
+  latest.current = state.current;
+  useEffect(() => {
+    initSound(() => {
+      const anyCritical = Object.values(latest.current.modules).some((m) => m.status === 'critical');
+      if (anyCritical) window.setTimeout(playCriticalAlarm, 150);
+    });
+  }, []);
+
   useEffect(() => {
     const p = prev.current;
     const done = state.current.completed.length;
@@ -302,7 +312,10 @@ export function SoundDirector() {
     if (finale && !p.finale) playJingle();
     else if (lit > p.lit) playLight(lit);
     else if (done > p.done) playTick();
-    if (lastToast && lastToast.id !== p.toast && lastToast.level === 'warn' && lastToast.title.includes('reddedildi')) playReject();
+    if (lastToast && lastToast.id !== p.toast) {
+      if (lastToast.level === 'critical') playCriticalAlarm();
+      else if (lastToast.level === 'warn' && lastToast.title.includes('reddedildi')) playReject();
+    }
     prev.current = { lit, done, finale, toast: lastToast?.id ?? p.toast };
   }, [lit, state.current, state.finale, state.toasts]);
 

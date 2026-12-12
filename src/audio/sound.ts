@@ -1,11 +1,29 @@
 /**
  * Noel sesleri: dosya veya ağ isteği yok, tarayıcının Web Audio motoruyla üretilir.
- * Varsayılan kapalıdır; yalnızca kullanıcı "Ses" düğmesine basınca açılır.
+ * Varsayılan AÇIK (Jingle Alarmı); tarayıcı ilk tıklama/tuşa kadar ses çaldırmaz, motor o anda başlar.
+ * "Sessize al" tercihi bu cihazda hatırlanır (localStorage, ağ yok).
  */
 let ctx: AudioContext | null = null;
 /** Ana çıkış: sınırlayıcı (kompresör) sayesinde üst üste binen notalar bozulmaz. */
 let master: AudioNode | null = null;
-let enabled = false;
+const PREF_KEY = 'aurora26-sound';
+
+function readPref(): boolean {
+  try {
+    return localStorage.getItem(PREF_KEY) !== 'off';
+  } catch {
+    return true;
+  }
+}
+let enabled = typeof window !== 'undefined' ? readPref() : false;
+
+// Üst çubuk ve Alarmlar panelindeki düğmeler aynı durumu gösterir.
+const listeners = new Set<() => void>();
+export function subscribeSound(fn: () => void): () => void {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
+const emit = () => listeners.forEach((f) => f());
 
 export function isSoundEnabled(): boolean {
   return enabled;
@@ -19,53 +37,83 @@ function ensureRunning(): void {
   if (ctx && ctx.state !== 'running') ctx.resume().catch((e) => console.warn('[Aurora] Ses motoru başlatılamadı:', e));
 }
 
+function ensureContext(): boolean {
+  if (ctx) return true;
+  try {
+    const Ctor: typeof AudioContext | undefined =
+      window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!Ctor) throw new Error('Bu tarayıcıda Web Audio yok');
+    ctx = new Ctor();
+    const limiter = ctx.createDynamicsCompressor();
+    limiter.threshold.value = -18;
+    limiter.ratio.value = 20;
+    limiter.attack.value = 0.001;
+    limiter.knee.value = 0;
+    limiter.release.value = 0.2;
+    const gain = ctx.createGain();
+    gain.gain.value = 1.2;
+    gain.connect(limiter);
+    limiter.connect(ctx.destination);
+    master = gain;
+    ctx.addEventListener('statechange', () => console.info('[Aurora] Ses motoru durumu:', ctx?.state));
+    console.info('[Aurora] Ses motoru hazır ·', ctx.sampleRate, 'Hz');
+    return true;
+  } catch (e) {
+    console.warn('[Aurora] Ses açılamadı:', e);
+    ctx = null;
+    return false;
+  }
+}
+
 let gestureHooked = false;
+let unlocked = false;
+let onUnlock: (() => void) | null = null;
 function hookGestures(): void {
   if (gestureHooked || typeof window === 'undefined') return;
   gestureHooked = true;
   const wake = () => {
-    if (enabled) ensureRunning();
+    if (!enabled) return;
+    const first = !unlocked;
+    if (!ensureContext()) return;
+    ensureRunning();
+    unlocked = true;
+    if (first) onUnlock?.();
   };
-  // Safari, askıdan çıkarmak için kullanıcı hareketi ister.
-  window.addEventListener('pointerdown', wake, true);
-  window.addEventListener('keydown', wake, true);
+  // Tarayıcılar sesi yalnızca kullanıcı hareketinden sonra çaldırır (Safari: tıklama/dokunma/tuş).
+  for (const ev of ['pointerdown', 'click', 'touchend', 'keydown']) window.addEventListener(ev, wake, true);
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') wake();
   });
 }
 
-/** Sesi açar/kapatır. Ses motoru başlatılamazsa false döner (düğme gerçek durumu gösterir). */
+/** Uygulama açılırken çağrılır. Ses açıksa ilk kullanıcı hareketinde motor başlar ve `firstUnlock` çalışır. */
+export function initSound(firstUnlock: () => void): void {
+  onUnlock = firstUnlock;
+  hookGestures();
+}
+
+/** Sesi açar/kapatır (sessize al). Ses motoru başlatılamazsa false döner. */
 export function setSoundEnabled(on: boolean): boolean {
   enabled = on;
-  if (!on) return false;
   try {
-    if (!ctx) {
-      const Ctor: typeof AudioContext | undefined =
-        window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-      if (!Ctor) throw new Error('Bu tarayıcıda Web Audio yok');
-      ctx = new Ctor();
-      const limiter = ctx.createDynamicsCompressor();
-      limiter.threshold.value = -18;
-      limiter.ratio.value = 20;
-      limiter.attack.value = 0.001;
-      limiter.knee.value = 0;
-      limiter.release.value = 0.2;
-      const gain = ctx.createGain();
-      gain.gain.value = 1.2;
-      gain.connect(limiter);
-      limiter.connect(ctx.destination);
-      master = gain;
-      ctx.addEventListener('statechange', () => console.info('[Aurora] Ses motoru durumu:', ctx?.state));
-    }
-    ensureRunning();
-    hookGestures();
-    console.info('[Aurora] Ses açıldı. Motor:', ctx.state, '·', ctx.sampleRate, 'Hz');
-    return true;
-  } catch (e) {
-    console.warn('[Aurora] Ses açılamadı:', e);
-    enabled = false;
+    localStorage.setItem(PREF_KEY, on ? 'on' : 'off');
+  } catch {
+    /* gizli mod: tercih yalnızca bu oturumda */
+  }
+  hookGestures();
+  if (!on) {
+    // Gerçek sessizlik: çalmakta olan notalar da hemen kesilir.
+    void ctx?.suspend().catch(() => {});
+    emit();
     return false;
   }
+  const ok = ensureContext();
+  if (ok) {
+    ensureRunning();
+    unlocked = true;
+  } else enabled = false;
+  emit();
+  return ok;
 }
 
 /** Zil sesi: temel ton + yüksek armonik, hızlı sönümlenen zarf. */
@@ -142,4 +190,50 @@ export function playJingle(): void {
     bell(f, t, Math.max(0.5, len * q * 1.6), 0.28);
     t += len * q;
   }
+}
+
+/** Kızak zilleri: yüksek frekanslı kısa gürültü patlamaları (çıngırak). */
+let noiseBuf: AudioBuffer | null = null;
+function sleighBells(at: number, shakes = 10, vol = 0.22) {
+  if (!ctx || !master) return;
+  if (!noiseBuf) {
+    noiseBuf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.12), ctx.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+  }
+  for (let i = 0; i < shakes; i++) {
+    const t0 = ctx.currentTime + at + i * 0.085;
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuf;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = 6500 + (i % 3) * 900;
+    bp.Q.value = 2.5;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol * (i % 2 ? 0.7 : 1), t0 + 0.005);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.11);
+    src.connect(bp);
+    bp.connect(g);
+    g.connect(master);
+    src.start(t0);
+    src.stop(t0 + 0.12);
+  }
+}
+
+/**
+ * Jingle Alarmı: kritik uyarı. İki tonlu uyarı ("di-da di-da"), ardından Noel çanı ve kızak zilleri.
+ * Kırmızı alarmlarla birlikte çalar; "Sessize al" ile susturulur.
+ */
+export function playCriticalAlarm(): void {
+  if (!enabled || !ctx) return;
+  ensureRunning();
+  [0, 0.36].forEach((t) => {
+    bell(987.77, t, 0.22, 0.3);
+    bell(739.99, t + 0.18, 0.22, 0.3);
+  });
+  // Noel çanı (alçak kilise çanı + beşli)
+  bell(392, 0.8, 1.8, 0.3);
+  bell(587.33, 0.8, 1.4, 0.16);
+  sleighBells(0.8, 12);
 }

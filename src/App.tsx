@@ -10,6 +10,7 @@ import { CrewPanel } from './components/CrewPanel';
 import { MissionLog } from './components/MissionLog';
 import { FinaleOverlay, preloadReturnScene } from './components/FinaleOverlay';
 import { useEffect } from 'react';
+import { SnowGround } from './components/Snowmen';
 import { Briefing, DemoCaption, Footer, ScenarioBanner, Snowfall, SoundDirector, Toasts, TwinkleStars } from './components/Chrome';
 
 export default function App() {
@@ -49,7 +50,7 @@ export default function App() {
           <CrewPanel />
         </div>
       </main>
-      <div className="snow-ground" aria-hidden="true" />
+      <SnowGround />
       <Footer />
       <Toasts />
       <DemoCaption />

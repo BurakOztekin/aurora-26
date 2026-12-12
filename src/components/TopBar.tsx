@@ -6,7 +6,7 @@ import { clockAt, formatDuration } from '../engine/time';
 import { useStore } from '../state/store';
 import { runDemo, stopDemo } from '../state/demo';
 import { activateScenario, SCENARIOS, type ScenarioId } from '../data/scenarios';
-import { isSoundEnabled, playLight, setSoundEnabled } from '../audio/sound';
+import { SoundToggle } from './SoundToggle';
 
 function useAnimatedMinute(): number {
   const { state } = useStore();
@@ -43,7 +43,6 @@ export function TopBar() {
   const { state, dispatch, getState } = useStore();
   const s = state.current;
   const min = useAnimatedMinute();
-  const [sound, setSound] = useState(isSoundEnabled());
   const demoOn = state.demoCaption !== null;
   const r = data.resources;
   const deadline = data.mission.departure_deadline_min;
@@ -108,20 +107,7 @@ export function TopBar() {
             />
             Anında çalıştır
           </label>
-          <button
-            type="button"
-            aria-pressed={sound}
-            title="Noel sesleri (varsayılan kapalı)"
-            onClick={() => {
-              const ok = setSoundEnabled(!sound);
-              setSound(ok);
-              if (ok) playLight(5);
-              else if (!sound) dispatch({ type: 'NOTIFY', level: 'warn', title: 'Ses açılamadı', text: 'Bu tarayıcı sayfa seslerini engelliyor.' });
-            }}
-            className="rounded-lg border border-line px-3 py-1.5 text-sm hover:bg-panel-2"
-          >
-            {sound ? '🔔 Ses açık' : '🔕 Ses kapalı'}
-          </button>
+          <SoundToggle />
           {demoOn ? (
             <button
               type="button"

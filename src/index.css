@@ -232,9 +232,11 @@ main > div > section:first-of-type::before {
 
 /* Sayfa altındaki karlı zemin ve çam silüetleri */
 .snow-ground {
-  position: relative;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
   height: 70px;
-  margin-top: 24px;
   pointer-events: none;
   background:
     radial-gradient(ellipse 18% 40px at 10% 100%, #e2e8f0 98%, transparent 100%),
@@ -247,4 +249,15 @@ main > div > section:first-of-type::before {
 @media (prefers-reduced-motion: reduce) {
   .shooting-star { display: none; }
   .twinkle-star { opacity: 0.6; }
+}
+
+/* Kardan adamın el sallaması */
+.snowman-wave {
+  transform-box: fill-box;
+  transform-origin: 0% 100%;
+  animation: snowman-wave 2.6s ease-in-out infinite;
+}
+@keyframes snowman-wave {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-14deg); }
 }
