@@ -25,7 +25,7 @@ export function NovaPanel() {
   const nothingDone = s.completed.length === 0;
 
   return (
-    <Panel title="NOVA · yerel yapay zekâ çekirdeği" icon="✨" id="nova" right={<span className="text-[11px] text-muted">öneri sunar, karar sizde</span>}>
+    <Panel title="NOVA · yerel yapay zekâ çekirdeği" icon="✨" id="nova" right={<span className="text-[12px] text-muted">öneri sunar, karar sizde</span>}>
       <div className="space-y-2" aria-live="polite">
         {nothingDone && state.queue.length === 0 && (
           <p className="rounded-lg border border-ice/30 bg-ice/5 p-2 text-[12.5px]">
@@ -47,7 +47,7 @@ export function NovaPanel() {
         <table className="w-full text-[12px]">
           <caption className="sr-only">NOVA'nın hesapladığı plan varyantları</caption>
           <thead>
-            <tr className="text-left text-[10.5px] uppercase tracking-wider text-muted">
+            <tr className="text-left text-[11.5px] uppercase tracking-wider text-muted">
               <th className="py-1 pr-2">Plan</th>
               <th className="py-1 pr-2 text-right">Süre</th>
               <th className="py-1 pr-2 text-right">Varış</th>
@@ -63,7 +63,7 @@ export function NovaPanel() {
                   <div className="font-semibold">
                     {v.label} {v.recommended && <span className="text-gold">★ önerilen</span>}
                   </div>
-                  <div className="text-[11px] text-muted">{v.result ? v.note : nothingDone ? 'Bu koşullarda mümkün değil' : 'Artık mümkün değil'}</div>
+                  <div className="text-[12px] text-muted">{v.result ? v.note : nothingDone ? 'Bu koşullarda mümkün değil' : 'Artık mümkün değil'}</div>
                 </td>
                 {v.result ? (
                   <>
@@ -75,14 +75,14 @@ export function NovaPanel() {
                     <td className="num py-1.5 pr-2 text-right">{v.oxygen}</td>
                     <td className="py-1.5 text-right">
                       {v.result.commands.length === 0 ? (
-                        <span className="whitespace-nowrap text-[11.5px] text-ok">✓ hazır</span>
+                        <span className="whitespace-nowrap text-[12.5px] text-ok">✓ hazır</span>
                       ) : (
                       <button
                         type="button"
                         disabled={busy}
                         aria-label={`${v.label} planını kuyruğa yükle`}
                         onClick={() => dispatch({ type: 'QUEUE_LOAD', cmds: v.result!.commands, label: `NOVA planı: ${v.label}` })}
-                        className="whitespace-nowrap rounded-md border border-ice/60 px-2 py-0.5 text-[11.5px] text-ice hover:bg-ice/10 disabled:opacity-40"
+                        className="whitespace-nowrap rounded-md border border-ice/60 px-2 py-0.5 text-[12.5px] text-ice hover:bg-ice/10 disabled:opacity-40"
                       >
                         Yükle
                       </button>
@@ -90,7 +90,7 @@ export function NovaPanel() {
                     </td>
                   </>
                 ) : (
-                  <td colSpan={5} className={`py-1.5 text-right text-[11.5px] ${anyFeasible ? 'text-muted' : 'text-crit'}`}>
+                  <td colSpan={5} className={`py-1.5 text-right text-[12.5px] ${anyFeasible ? 'text-muted' : 'text-crit'}`}>
                     {anyFeasible ? '— uygulanamaz' : '⛔ çözüm yok'}
                   </td>
                 )}
@@ -101,7 +101,7 @@ export function NovaPanel() {
       </div>
 
       <div className="mt-3 flex flex-wrap gap-2 border-t border-line pt-2">
-        <span className="w-full text-[11px] uppercase tracking-wider text-muted">Senaryo ön ayarları (yalnızca kuyruğu doldurur)</span>
+        <span className="w-full text-[12px] uppercase tracking-wider text-muted">Senaryo ön ayarları (yalnızca kuyruğu doldurur)</span>
         {state.scenarioId === 'base' && (
         <button
           type="button"

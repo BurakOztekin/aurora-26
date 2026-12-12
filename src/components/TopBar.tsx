@@ -32,9 +32,9 @@ function useAnimatedMinute(): number {
 function Stat({ label, value, sub, tone = 'text-snow' }: { label: string; value: string; sub?: string; tone?: string }) {
   return (
     <div className="flex flex-col leading-tight">
-      <span className="text-[11px] uppercase tracking-wider text-muted">{label}</span>
+      <span className="text-[12px] uppercase tracking-wider text-muted">{label}</span>
       <span className={`num text-lg font-semibold ${tone}`}>{value}</span>
-      {sub && <span className="text-[11px] text-muted">{sub}</span>}
+      {sub && <span className="text-[12px] text-muted">{sub}</span>}
     </div>
   );
 }
@@ -63,7 +63,7 @@ export function TopBar() {
           </svg>
           <div className="leading-tight">
             <h1 className="text-[15px] font-bold tracking-wide">AURORA-26 · EVE DÖNÜŞ GÖREV KONTROLÜ</h1>
-            <p className="text-[11px] text-muted">Dünya Görev Kontrol · NOVA çekirdeği çevrimiçi · Kurgusal simülasyon</p>
+            <p className="text-[12px] text-muted">Dünya Görev Kontrol · NOVA çekirdeği çevrimiçi · Kurgusal simülasyon</p>
           </div>
         </div>
 

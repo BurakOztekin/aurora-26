@@ -243,7 +243,7 @@ export function Footer() {
             maxLength={2000}
             onChange={(e) => setCode(e.target.value)}
             placeholder="AUR26.… plan kodu"
-            className="num w-48 rounded-md border border-line bg-space-950 px-2 py-1 text-[11px] text-snow"
+            className="num w-48 rounded-md border border-line bg-space-950 px-2 py-1 text-[12px] text-snow"
           />
           <button
             type="button"

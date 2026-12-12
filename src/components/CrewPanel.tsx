@@ -22,25 +22,25 @@ export function CrewPanel() {
   const commsUp = s.modules.comms?.status === 'nominal';
 
   return (
-    <Panel title="Mürettebat · aile mesajları" icon="👩‍🚀" id="crew" right={<span className="text-[11px] text-ok">4/4 güvende</span>}>
+    <Panel title="Mürettebat · aile mesajları" icon="👩‍🚀" id="crew" right={<span className="text-[12px] text-ok">4/4 güvende</span>}>
       <ul className="space-y-1.5">
         {data.crew.map((c) => (
           <li key={c.id} className="rounded-lg border border-line p-2">
             <div className="flex items-center justify-between">
               <span className="text-[13px] font-semibold">{c.name}</span>
-              <span className="text-[11px] text-muted">{roleLabel(c.role)} · <span className="text-ok">✓ güvende</span></span>
+              <span className="text-[12px] text-muted">{roleLabel(c.role)} · <span className="text-ok">✓ güvende</span></span>
             </div>
             {unlocked.has(c.id) ? (
               <p className="fade-in mt-0.5 text-[12px] italic text-gold">“{c.family_message}”</p>
             ) : (
-              <p className="mt-0.5 text-[11.5px] text-muted">✉ {unlockHint(c.id)}</p>
+              <p className="mt-0.5 text-[12.5px] text-muted">✉ {unlockHint(c.id)}</p>
             )}
             {commsUp && <p className="fade-in mt-0.5 text-[12px] text-ice">📡 Aileden: “{FAMILY_REPLIES[c.id]}”</p>}
           </li>
         ))}
       </ul>
       {!commsUp && (
-        <p className="mt-2 text-[11px] text-muted">📡 İletişim %45 sinyalde. Onarılırsa ailelerden canlı yanıtlar gelir (opsiyonel, 20 dk).</p>
+        <p className="mt-2 text-[12px] text-muted">📡 İletişim %45 sinyalde. Onarılırsa ailelerden canlı yanıtlar gelir (opsiyonel, 20 dk).</p>
       )}
     </Panel>
   );

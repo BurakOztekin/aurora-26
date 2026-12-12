@@ -26,7 +26,7 @@ export function MissionLog() {
       icon="📜"
       id="log"
       right={
-        <span className="num text-[11px] text-muted">
+        <span className="num text-[12px] text-muted">
           <span className="text-ok">✓ {done}</span> · <span className="text-warn">✗ {rejected}</span>
         </span>
       }
@@ -45,7 +45,7 @@ export function MissionLog() {
               <li key={e.id} className="rounded-md border border-line/60 bg-space-950/40 px-2 py-1.5">
                 <div className="flex items-baseline gap-2">
                   <span className="num shrink-0 text-muted">{clockAt(data, e.min)}</span>
-                  <span className={`shrink-0 text-[10.5px] font-bold tracking-wider ${k.cls}`}>
+                  <span className={`shrink-0 text-[11.5px] font-bold tracking-wider ${k.cls}`}>
                     <span aria-hidden="true">{k.icon}</span> {k.label}
                   </span>
                   <span className="min-w-0 font-semibold">{e.title}</span>

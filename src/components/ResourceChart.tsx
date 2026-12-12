@@ -116,7 +116,7 @@ export function ResourceChart() {
       icon="📈"
       id="chart"
       right={
-        <span className="text-[11px] text-muted">
+        <span className="text-[12px] text-muted">
           <span className="text-snow">━</span> gerçekleşen · <span className="text-snow">┅</span> plan · <span className="text-warn">│</span> son ayrılış 04:00
         </span>
       }
@@ -131,7 +131,7 @@ export function ResourceChart() {
           <Chart title="Enerji" max={r.energy_units} threshold={r.minimum_energy_at_departure} executed={enExec} projected={enProj} color="#fbbf24" />
         </div>
       </div>
-      <p className="mt-1 text-[11px] text-muted">
+      <p className="mt-1 text-[12px] text-muted">
         Yaşam destek arızalıyken O₂ {r.oxygen_rate_faulted_per_min}/dk, onarımdan sonra {r.oxygen_rate_restored_per_min}/dk tükenir. Eğimdeki kırılma onarımın anıdır.
       </p>
     </Panel>

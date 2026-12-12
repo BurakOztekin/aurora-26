@@ -65,27 +65,27 @@ function ActionCard({ action }: { action: RepairAction }) {
       onMouseLeave={() => focused && dispatch({ type: 'FOCUS_ACTION', actionId: null })}
     >
       <div className="flex items-start justify-between gap-2">
-        <h3 className="text-[13px] font-semibold leading-snug">{action.name}</h3>
-        <span className={`shrink-0 rounded border px-1.5 py-0.5 text-[10.5px] font-bold ${chip.cls}`}>{chip.text}</span>
+        <h3 className="text-[14px] font-semibold leading-snug">{action.name}</h3>
+        <span className={`shrink-0 rounded border px-1.5 py-0.5 text-[11.5px] font-bold ${chip.cls}`}>{chip.text}</span>
       </div>
       <div className="mt-0.5 flex flex-wrap gap-1">
-        {alt ? <span className="rounded bg-gold/15 px-1.5 text-[10.5px] font-bold text-gold">ALTERNATİF</span> : null}
+        {alt ? <span className="rounded bg-gold/15 px-1.5 text-[11.5px] font-bold text-gold">ALTERNATİF</span> : null}
         {optional ? (
-          <span className="rounded bg-pine/30 px-1.5 text-[10.5px] font-bold text-pine-light">OPSİYONEL · aile canlı bağlantısını açar</span>
+          <span className="rounded bg-pine/30 px-1.5 text-[11.5px] font-bold text-pine-light">OPSİYONEL · aile canlı bağlantısını açar</span>
         ) : null}
-        {queued && !done ? <span className="rounded bg-ice/15 px-1.5 text-[10.5px] font-bold text-ice">PLANDA</span> : null}
+        {queued && !done ? <span className="rounded bg-ice/15 px-1.5 text-[11.5px] font-bold text-ice">PLANDA</span> : null}
       </div>
-      <dl className="num mt-1.5 grid grid-cols-4 gap-1 text-[11.5px]">
+      <dl className="num mt-1.5 grid grid-cols-4 gap-1 text-[12.5px]">
         <div><dt className="sr-only">Süre</dt><dd>⏱ {action.duration_min} dk</dd></div>
         <div><dt className="sr-only">Enerji</dt><dd>⚡ {action.energy_cost}</dd></div>
         <div><dt className="sr-only">Batarya</dt><dd>🔋 {action.battery_cost}</dd></div>
         <div><dt className="sr-only">Yetenek</dt><dd className="font-sans">{SKILL_LABEL[action.required_skill]}</dd></div>
       </dl>
-      {parts && <p className="mt-0.5 text-[11.5px] text-muted">🎁 {parts}</p>}
+      {parts && <p className="mt-0.5 text-[12.5px] text-muted">🎁 {parts}</p>}
       {!done && rejections.length > 0 && (
-        <p className="mt-1 text-[11.5px] text-warn">{rejections[0].message}{rejections.length > 1 ? ` (+${rejections.length - 1} neden)` : ''}</p>
+        <p className="mt-1 text-[12.5px] text-muted"><span aria-hidden="true">🔒 </span>{rejections[0].message}{rejections.length > 1 ? ` (+${rejections.length - 1} neden)` : ''}</p>
       )}
-      {NOVA_HINT[action.id] && !done && <p className="mt-1 text-[11px] italic text-ice/80">NOVA: {NOVA_HINT[action.id]}</p>}
+      {NOVA_HINT[action.id] && !done && <p className="mt-1 text-[12.5px] text-ice/90"><span className="font-semibold">NOVA:</span> {NOVA_HINT[action.id]}</p>}
       {!done && !departed && (
         <div className="mt-2 flex flex-wrap items-center gap-1.5">
           <label className="sr-only" htmlFor={`bot-${action.id}`}>Robot</label>
@@ -105,7 +105,7 @@ function ActionCard({ action }: { action: RepairAction }) {
           <button
             type="button"
             onClick={() => dispatch({ type: 'QUEUE_ADD', cmd })}
-            className="rounded-md border border-ice/60 px-2 py-1 text-[12px] font-semibold text-ice hover:bg-ice/10"
+            className="rounded-md bg-ice px-2.5 py-1 text-[13px] font-semibold text-space-950 hover:brightness-110"
           >
             + Plana ekle
           </button>
@@ -113,7 +113,7 @@ function ActionCard({ action }: { action: RepairAction }) {
             type="button"
             disabled={state.executing}
             onClick={() => dispatch({ type: 'EXECUTE', cmd })}
-            className="rounded-md bg-ice/90 px-2 py-1 text-[12px] font-semibold text-space-950 hover:bg-ice disabled:opacity-40"
+            className="rounded-md border border-line px-2.5 py-1 text-[13px] font-semibold text-snow hover:border-ice/60 hover:text-ice disabled:opacity-40"
           >
             Şimdi çalıştır
           </button>
@@ -138,7 +138,7 @@ export function ActionBoard() {
             Süzgeç: {modName} ✕
           </button>
         ) : (
-          <span className="text-[11px] text-muted">Bağımlılık sırasına göre</span>
+          <span className="text-[12px] text-muted">Bağımlılık sırasına göre</span>
         )
       }
     >
@@ -148,7 +148,7 @@ export function ActionBoard() {
           if (shown.length === 0) return null;
           return (
             <li key={depth}>
-              <div className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-muted">
+              <div className="mb-1 text-[12px] font-semibold uppercase tracking-wider text-muted">
                 Aşama {depth + 1}
                 {depth > 0 && <span aria-hidden="true"> ↓</span>}
               </div>

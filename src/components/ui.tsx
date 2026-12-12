@@ -19,11 +19,11 @@ export function Panel({
   return (
     <section
       aria-labelledby={id ? `${id}-title` : undefined}
-      className={`snowcap rounded-xl border border-line bg-panel/90 backdrop-blur-sm shadow-lg shadow-black/30 ${className}`}
+      className={`rounded-xl border border-line bg-panel shadow-lg shadow-black/40 ${className}`}
     >
       <header className="flex items-center justify-between gap-2 border-b border-line px-3 py-2">
-        <h2 id={id ? `${id}-title` : undefined} className="scroll-mt-24 text-[13px] font-semibold uppercase tracking-wider text-ice">
-          {icon && <span aria-hidden="true" className="mr-1.5">{icon}</span>}
+        <h2 id={id ? `${id}-title` : undefined} className="scroll-mt-24 text-[15px] font-bold text-snow">
+          {icon && <span aria-hidden="true" className="mr-2">{icon}</span>}
           {title}
         </h2>
         {right}
@@ -43,7 +43,7 @@ const STATUS_STYLE: Record<string, string> = {
 export function StatusBadge({ status }: { status: string }) {
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[11px] font-bold tracking-wide ${STATUS_STYLE[status] ?? ''}`}
+      className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[12px] font-bold tracking-wide ${STATUS_STYLE[status] ?? ''}`}
     >
       <span aria-hidden="true">{STATUS_ICON[status]}</span>
       {STATUS_LABEL[status] ?? status}

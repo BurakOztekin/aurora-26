@@ -1,17 +1,17 @@
 @import "tailwindcss";
 
 @theme {
-  --color-space-950: #070b17;
-  --color-space-900: #0b1020;
-  --color-panel: #121a33;
-  --color-panel-2: #18223f;
-  --color-line: #26325a;
+  --color-space-950: #05070c;
+  --color-space-900: #090c13;
+  --color-panel: #131823;
+  --color-panel-2: #1b2130;
+  --color-line: #2c3547;
   --color-ice: #7dd3fc;
   --color-pine: #2f855a;
   --color-pine-light: #68d391;
   --color-gold: #fbbf24;
-  --color-snow: #f8fafc;
-  --color-muted: #a3b1c9;
+  --color-snow: #f5f7fb;
+  --color-muted: #b6c0d0;
   --color-crit: #ff8a8a;
   --color-warn: #fb923c;
   --color-ok: #4ade80;
@@ -26,6 +26,8 @@ body {
   color: var(--color-snow);
   font-family: var(--font-sans);
   font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
   overflow-x: clip;
 }
 
@@ -59,8 +61,8 @@ body {
     radial-gradient(1.5px 1.5px at 20% 90%, #fff8 50%, transparent 51%),
     radial-gradient(1px 1px at 65% 85%, #fff5 50%, transparent 51%),
     radial-gradient(1px 1px at 42% 38%, #fff5 50%, transparent 51%),
-    radial-gradient(ellipse at 80% -10%, #1e3a8a55, transparent 60%),
-    radial-gradient(ellipse at 0% 110%, #14532d44, transparent 55%);
+    radial-gradient(ellipse at 80% -10%, #1e3a8a26, transparent 60%),
+    radial-gradient(ellipse at 0% 110%, #14532d22, transparent 55%);
   background-size: 260px 260px, 310px 310px, 420px 420px, 380px 380px, 290px 290px, 350px 350px, 230px 230px, 480px 480px, 100% 100%, 100% 100%;
 }
 
@@ -135,47 +137,27 @@ body {
 .scroll-thin { scrollbar-width: thin; scrollbar-color: #26325a transparent; }
 
 /* ---------- Kış süsleri (yalnızca dekor; kırmızı yok) ---------- */
-/* Panel üstünde kar birikintisi: düzensiz beyaz tümsekler */
-.snowcap {
+/* Kar birikintisi: yalnızca her sütunun ilk panelinde, sürekli ve yumuşak bir kar şeridi */
+main > div > section:first-of-type {
   position: relative;
 }
-.snowcap::before {
+main > div > section:first-of-type::before {
   content: '';
   position: absolute;
   z-index: 2;
-  top: -6px;
-  left: 10px;
-  right: 10px;
-  height: 11px;
+  top: -5px;
+  left: 6px;
+  right: 6px;
+  height: 9px;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 22px 7px at 6% 100%, #f8fafc 60%, transparent 62%),
-    radial-gradient(ellipse 34px 9px at 18% 100%, #eef6ff 60%, transparent 62%),
-    radial-gradient(ellipse 18px 6px at 31% 100%, #f8fafc 60%, transparent 62%),
-    radial-gradient(ellipse 40px 10px at 47% 100%, #f1f7ff 60%, transparent 62%),
-    radial-gradient(ellipse 20px 6px at 63% 100%, #f8fafc 60%, transparent 62%),
-    radial-gradient(ellipse 30px 8px at 77% 100%, #eef6ff 60%, transparent 62%),
-    radial-gradient(ellipse 24px 7px at 93% 100%, #f8fafc 60%, transparent 62%);
-  filter: drop-shadow(0 1px 1px #0006);
-  opacity: 0.92;
-}
-/* Kar birikintisinden sarkan minik buz saçakları */
-.snowcap::after {
-  content: '';
-  position: absolute;
-  z-index: 2;
-  top: 4px;
-  left: 14%;
-  width: 70%;
-  height: 7px;
-  pointer-events: none;
-  background:
-    linear-gradient(to bottom, #e0f2fe 0, transparent 100%) 0 0 / 3px 7px no-repeat,
-    linear-gradient(to bottom, #e0f2fe 0, transparent 100%) 23% 0 / 2px 5px no-repeat,
-    linear-gradient(to bottom, #e0f2fe 0, transparent 100%) 51% 0 / 3px 8px no-repeat,
-    linear-gradient(to bottom, #e0f2fe 0, transparent 100%) 78% 0 / 2px 5px no-repeat,
-    linear-gradient(to bottom, #e0f2fe 0, transparent 100%) 100% 0 / 3px 6px no-repeat;
-  opacity: 0.7;
+    radial-gradient(ellipse 50px 7px at 12% 100%, #eef4fb 70%, transparent 72%),
+    radial-gradient(ellipse 70px 8px at 38% 100%, #eef4fb 70%, transparent 72%),
+    radial-gradient(ellipse 60px 7px at 66% 100%, #eef4fb 70%, transparent 72%),
+    radial-gradient(ellipse 55px 7px at 90% 100%, #eef4fb 70%, transparent 72%),
+    linear-gradient(#eef4fb, #eef4fb) 0 100% / 100% 3px no-repeat;
+  border-radius: 6px 6px 0 0;
+  opacity: 0.85;
 }
 
 /* Üst çubuktaki Noel ışık zinciri */

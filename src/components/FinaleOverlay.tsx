@@ -49,7 +49,7 @@ function WhatIfTable({ rows }: { rows: WhatIfRow[] }) {
       <summary className="cursor-pointer text-sm font-bold">Ne olurdu? · aynı başlangıçtan {rows.length} alternatif</summary>
       <table className="mt-2 w-full text-[12px]">
         <caption className="sr-only">Alternatif planların sizin sonucunuza göre farkı</caption>
-        <thead className="text-left text-[10.5px] uppercase tracking-wider text-muted">
+        <thead className="text-left text-[11.5px] uppercase tracking-wider text-muted">
           <tr>
             <th className="py-1 pr-2 font-semibold">Plan</th>
             <th className="py-1 pr-2 text-right font-semibold">Varış</th>
@@ -80,7 +80,7 @@ function WhatIfTable({ rows }: { rows: WhatIfRow[] }) {
           )}
         </tbody>
       </table>
-      <p className="mt-1.5 text-[11px] text-muted">
+      <p className="mt-1.5 text-[12px] text-muted">
         Diğer satırlar sizin sonucunuza göre farktır (her biri NOVA'nın o seçimle bulduğu en iyi sıralama).
         {mineBetter > 0 && ` Aynı seçimlerle daha iyi bir sıra ${mineBetter} O₂ daha bırakırdı.`}
       </p>
@@ -116,7 +116,7 @@ function ScoreCard({ grade }: { grade: Grade }) {
           <span className="text-muted">{'☆'.repeat(3 - grade.stars)}</span>
         </span>
       </div>
-      <ul className="mt-2 space-y-1 text-[11.5px]" aria-label="Puan dökümü">
+      <ul className="mt-2 space-y-1 text-[12.5px]" aria-label="Puan dökümü">
         {grade.parts.map((p) => (
           <li key={p.id} className="grid grid-cols-[minmax(0,8.5rem)_minmax(0,1fr)_3.2rem] items-center gap-2">
             <span className="text-muted">{p.id === 'family' ? `🎄 ${p.label}` : p.label}</span>
@@ -128,7 +128,7 @@ function ScoreCard({ grade }: { grade: Grade }) {
         ))}
       </ul>
       {open && (
-        <div id={panelId} className="mt-2 rounded-lg border border-gold/30 bg-space-950/80 p-2.5 text-[11.5px]">
+        <div id={panelId} className="mt-2 rounded-lg border border-gold/30 bg-space-950/80 p-2.5 text-[12.5px]">
           <p className="font-semibold text-gold">Puanlar nasıl hesaplandı?</p>
           <dl className="mt-1.5 space-y-1.5">
             {grade.parts.map((p) => (
@@ -152,7 +152,7 @@ function ScoreCard({ grade }: { grade: Grade }) {
           <li key={l}>{l}</li>
         ))}
       </ul>
-      <p className="mt-1 text-[10.5px] text-muted">★★★ ≥ {STAR_THRESHOLDS.three} · ★★ ≥ {STAR_THRESHOLDS.two} · ★ altı. Puanlar aynı başlangıçtan mümkün olan en iyi sonuca göre ölçeklenir.</p>
+      <p className="mt-1 text-[11.5px] text-muted">★★★ ≥ {STAR_THRESHOLDS.three} · ★★ ≥ {STAR_THRESHOLDS.two} · ★ altı. Puanlar aynı başlangıçtan mümkün olan en iyi sonuca göre ölçeklenir.</p>
     </div>
   );
 }

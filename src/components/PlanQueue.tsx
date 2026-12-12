@@ -16,7 +16,7 @@ export function PlanQueue() {
       title="Plan kuyruğu · projeksiyon"
       icon="🗂"
       id="queue"
-      right={<span className="text-[11px] text-muted">{q.length} komut · sıralı yürütme</span>}
+      right={<span className="text-[12px] text-muted">{q.length} komut · sıralı yürütme</span>}
     >
       {q.length === 0 ? (
         <p className="text-sm text-muted">
@@ -28,7 +28,7 @@ export function PlanQueue() {
           <table className="w-full min-w-[560px] border-collapse text-[12.5px]">
             <caption className="sr-only">Planlanan komutlar ve öngörülen etkileri</caption>
             <thead>
-              <tr className="text-left text-[11px] uppercase tracking-wider text-muted">
+              <tr className="text-left text-[12px] uppercase tracking-wider text-muted">
                 <th className="py-1 pr-1">#</th>
                 <th className="py-1 pr-2">Görev · robot</th>
                 <th className="py-1 pr-2">Saat (UTC)</th>
@@ -58,9 +58,9 @@ export function PlanQueue() {
                         {st.valid ? <span className="text-ok" aria-label="geçerli">✓ </span> : <span className="text-warn" aria-label="geçersiz">✗ </span>}
                         {a?.name ?? st.command.action_id}
                       </div>
-                      <div className="text-[11.5px] text-muted">{b?.name ?? st.command.bot_id}</div>
+                      <div className="text-[12.5px] text-muted">{b?.name ?? st.command.bot_id}</div>
                       {!st.valid && (
-                        <ul className="mt-0.5 text-[11.5px] text-warn">
+                        <ul className="mt-0.5 text-[12.5px] text-warn">
                           {st.rejections.map((r) => (
                             <li key={r.code + (r.ref ?? '')}>{r.message}</li>
                           ))}
@@ -68,7 +68,7 @@ export function PlanQueue() {
                         </ul>
                       )}
                       {isPonr && (
-                        <div className="mt-0.5 text-[11.5px] font-bold text-crit">⛔ Dönüşsüz nokta: bu adımdan sonra eve dönüş imkânsız</div>
+                        <div className="mt-0.5 text-[12.5px] font-bold text-crit">⛔ Dönüşsüz nokta: bu adımdan sonra eve dönüş imkânsız</div>
                       )}
                     </td>
                     <td className="num py-1.5 pr-2">
@@ -78,7 +78,7 @@ export function PlanQueue() {
                       {st.valid ? (
                         <>
                           <div>{st.energyAfter}</div>
-                          <div className="text-[11px] text-muted">{st.energyDelta}</div>
+                          <div className="text-[12px] text-muted">{st.energyDelta}</div>
                         </>
                       ) : '—'}
                     </td>
@@ -86,7 +86,7 @@ export function PlanQueue() {
                       {st.valid ? (
                         <>
                           <div className={st.oxygenAfter < data.resources.minimum_oxygen_at_departure ? 'text-crit font-bold' : ''}>{st.oxygenAfter}</div>
-                          <div className="text-[11px] text-muted">
+                          <div className="text-[12px] text-muted">
                             {st.oxygenDelta} ({a?.duration_min} dk × {st.oxygenRate}/dk)
                           </div>
                         </>

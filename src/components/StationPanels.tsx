@@ -52,7 +52,7 @@ export function ModuleGrid() {
           );
         })}
       </ul>
-      <p className="mt-2 text-[11px] text-muted">Grafikler 21:35–22:00 UTC telemetrisi. Karta tıklayınca görevler o modüle süzülür.</p>
+      <p className="mt-2 text-[12px] text-muted">Grafikler 21:35–22:00 UTC telemetrisi. Karta tıklayınca görevler o modüle süzülür.</p>
     </Panel>
   );
 }
@@ -118,7 +118,7 @@ export function BotsPanel() {
             <li key={b.id} className={`rounded-lg border p-2 ${busy ? 'border-gold' : 'border-line'}`}>
               <div className="flex items-center justify-between">
                 <span className="font-bold tracking-wide">{b.name}</span>
-                <span className={`text-[11px] font-bold ${busy ? 'text-gold' : 'text-muted'}`}>
+                <span className={`text-[12px] font-bold ${busy ? 'text-gold' : 'text-muted'}`}>
                   {busy ? '⚙ ÇALIŞIYOR' : '● BOŞTA'}
                 </span>
               </div>
@@ -133,7 +133,7 @@ export function BotsPanel() {
           );
         })}
       </ul>
-      <p className="mt-2 text-[11px] text-muted">Şarj mümkün değil. Batarya istasyon enerjisinden ayrıdır.</p>
+      <p className="mt-2 text-[12px] text-muted">Şarj mümkün değil. Batarya istasyon enerjisinden ayrıdır.</p>
     </Panel>
   );
 }

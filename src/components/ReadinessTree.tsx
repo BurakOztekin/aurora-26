@@ -91,7 +91,7 @@ export function ReadinessTree() {
               <span className={c.ok ? '' : 'text-snow'}>
                 {c.label}
                 <span className="sr-only">{c.ok ? ' (sağlandı)' : ' (bekleniyor)'}</span>
-                <span className="block text-[11px] text-muted">{c.detail}</span>
+                <span className="block text-[12px] text-muted">{c.detail}</span>
               </span>
             </li>
           ))}
