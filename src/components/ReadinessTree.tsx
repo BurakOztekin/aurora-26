@@ -85,12 +85,12 @@ export function ReadinessTree() {
           {launch.checks.map((c, i) => (
             <li key={c.id} className="flex items-baseline gap-1.5">
               <span className="num w-4 text-right text-muted">{i + 1}</span>
-              <span aria-hidden="true" className={c.ok ? 'text-ok' : 'text-crit'}>
-                {c.ok ? '✓' : '✗'}
+              <span aria-hidden="true" className={c.ok ? 'text-ok' : 'text-muted'}>
+                {c.ok ? '✓' : '○'}
               </span>
               <span className={c.ok ? '' : 'text-snow'}>
                 {c.label}
-                <span className="sr-only">{c.ok ? ' (sağlandı)' : ' (sağlanmadı)'}</span>
+                <span className="sr-only">{c.ok ? ' (sağlandı)' : ' (bekleniyor)'}</span>
                 <span className="block text-[11px] text-muted">{c.detail}</span>
               </span>
             </li>
