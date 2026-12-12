@@ -122,7 +122,10 @@ export function Footer() {
     if (r.ok) {
       dispatch({ type: 'QUEUE_LOAD', cmds: r.commands, label: 'Plan kodu doğrulandı (SHA-256)' });
       setMsg('Kod doğrulandı, kuyruğa yüklendi.');
-    } else setMsg(r.error);
+    } else {
+      setMsg(r.error);
+      dispatch({ type: 'NOTIFY', level: 'warn', title: 'Plan kodu reddedildi', text: `${r.error} Kuyruk değiştirilmedi.` });
+    }
   };
 
   return (

@@ -55,6 +55,7 @@ export type Action =
   | { type: 'RESET' }
   | { type: 'DEPART' }
   | { type: 'DISMISS_TOAST'; id: number }
+  | { type: 'NOTIFY'; level: ToastLevel; title: string; text: string }
   | { type: 'SET_FILTER'; moduleId: string | null }
   | { type: 'HIGHLIGHT'; actionId: string | null }
   | { type: 'FOCUS_ACTION'; actionId: string | null };
@@ -172,6 +173,8 @@ function reducer(s: AppState, a: Action): AppState {
         announcement: `Kapsül ayrıldı. Varış ${clockAt(data, r.arrivalMin)} UTC.`,
       };
     }
+    case 'NOTIFY':
+      return pushToast(s, a.level, a.title, a.text);
     case 'DISMISS_TOAST':
       return { ...s, toasts: s.toasts.filter((t) => t.id !== a.id) };
     case 'SET_FILTER':
