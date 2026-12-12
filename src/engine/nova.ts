@@ -389,3 +389,46 @@ export const OPTIMAL_QUEUE: Command[] = [
   { bot_id: 'patch', action_id: 'dock_fix' },
   { bot_id: 'scout', action_id: 'verify' },
 ];
+
+/* ---------- "Ne olurdu?" karşılaştırması ---------- */
+
+export interface WhatIfRow {
+  id: string;
+  label: string;
+  /** Kullanıcının seçtiği görev setiyle aynı varyant mı */
+  mine: boolean;
+  durationMin: number;
+  arrival: string;
+  energy: number;
+  oxygen: number;
+  /** Kullanıcının sonucuna göre fark (varyant − sizin) */
+  dMin: number;
+  dEnergy: number;
+  dOxygen: number;
+}
+
+/** Kapsül ayrıldıktan sonra: aynı başlangıçtan 4 varyantın sonucu, kullanıcının sonucuyla farkı. */
+export function whatIf(data: Dataset, finalState: SimState): WhatIfRow[] {
+  const start = createInitialState(data);
+  const done = finalState.completed;
+  const rows: WhatIfRow[] = [];
+  for (const v of VARIANTS) {
+    const r = solve(data, start, { forbid: v.forbid, require: v.require });
+    if (!r) continue;
+    const fs = r.finalState;
+    const mine = v.forbid.every((f) => !done.includes(f)) && v.require.every((q) => done.includes(q));
+    rows.push({
+      id: v.id,
+      label: v.label,
+      mine,
+      durationMin: fs.elapsedMin,
+      arrival: clockAt(data, fs.elapsedMin + data.mission.return_duration_min),
+      energy: fs.energy,
+      oxygen: fs.oxygen,
+      dMin: fs.elapsedMin - finalState.elapsedMin,
+      dEnergy: fs.energy - finalState.energy,
+      dOxygen: fs.oxygen - finalState.oxygen,
+    });
+  }
+  return rows;
+}

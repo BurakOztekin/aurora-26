@@ -16,6 +16,16 @@ export interface Toast {
   text: string;
 }
 
+export type LogKind = 'ok' | 'reject' | 'warn' | 'critical' | 'info' | 'family' | 'depart';
+export interface LogEntry {
+  id: number;
+  /** Olayın simülasyon dakikası (T+dk) */
+  min: number;
+  kind: LogKind;
+  title: string;
+  text: string;
+}
+
 export interface ClockAnim {
   from: number;
   to: number;
@@ -38,6 +48,7 @@ export interface AppState {
   highlightAction: string | null;
   focusAction: string | null;
   demoCaption: string | null;
+  log: LogEntry[];
 }
 
 export type Action =
@@ -79,14 +90,25 @@ const initialApp = (): AppState => ({
   highlightAction: null,
   focusAction: null,
   demoCaption: null,
+  log: [],
 });
 
 const label = (cmd: Command) =>
   `«${actionById(data, cmd.action_id)?.name ?? cmd.action_id}» (${botById(data, cmd.bot_id)?.name ?? cmd.bot_id})`;
 
+const LOG_MAX = 80;
+const TOAST_KIND: Record<ToastLevel, LogKind> = { ok: 'ok', info: 'info', warn: 'warn', critical: 'critical', family: 'family' };
+
+function addLog(s: AppState, kind: LogKind, title: string, text: string): AppState {
+  const entry: LogEntry = { id: toastSeq++, min: s.current.elapsedMin, kind, title, text };
+  return { ...s, log: [...s.log, entry].slice(-LOG_MAX) };
+}
+
+/** Bildirim gösterir ve aynı olayı görev günlüğüne yazar. */
 function pushToast(s: AppState, level: ToastLevel, title: string, text: string): AppState {
   const toast = { id: toastSeq++, level, title, text };
-  return { ...s, toasts: [...s.toasts.slice(-3), toast], announcement: `${title}. ${text}` };
+  const kind = level === 'warn' && title.includes('reddedildi') ? 'reject' : TOAST_KIND[level];
+  return addLog({ ...s, toasts: [...s.toasts.slice(-3), toast], announcement: `${title}. ${text}` }, kind, title, text);
 }
 
 /** Komutu çalıştırır; sonuç ve kilometre taşı bildirimlerini ekler. */
@@ -167,14 +189,19 @@ function reducer(s: AppState, a: Action): AppState {
     case 'DEPART': {
       const r = depart(data, s.current);
       if (!r.ok) return pushToast(s, 'warn', 'Ayrılış reddedildi', r.failed.map((f) => f.label).join(', '));
-      return {
-        ...s,
-        history: [...s.history, s.current],
-        current: r.state,
-        queue: [],
-        finale: { arrivalMin: r.arrivalMin },
-        announcement: `Kapsül ayrıldı. Varış ${clockAt(data, r.arrivalMin)} UTC.`,
-      };
+      return addLog(
+        {
+          ...s,
+          history: [...s.history, s.current],
+          current: r.state,
+          queue: [],
+          finale: { arrivalMin: r.arrivalMin },
+          announcement: `Kapsül ayrıldı. Varış ${clockAt(data, r.arrivalMin)} UTC.`,
+        },
+        'depart',
+        'Kapsül ayrıldı',
+        `Ayrılış ${clockAt(data, r.state.elapsedMin)} UTC → varış ${clockAt(data, r.arrivalMin)} UTC. Ayrılış onayı insan tarafından verildi.`,
+      );
     }
     case 'NOTIFY':
       return pushToast(s, a.level, a.title, a.text);

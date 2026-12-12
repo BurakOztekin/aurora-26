@@ -7,6 +7,7 @@ import { ResourceChart } from './components/ResourceChart';
 import { NovaPanel } from './components/NovaPanel';
 import { ReadinessTree } from './components/ReadinessTree';
 import { CrewPanel } from './components/CrewPanel';
+import { MissionLog } from './components/MissionLog';
 import { FinaleOverlay, preloadReturnScene } from './components/FinaleOverlay';
 import { useEffect } from 'react';
 import { Briefing, DemoCaption, Footer, Snowfall, SoundDirector, Toasts } from './components/Chrome';
@@ -33,6 +34,7 @@ export default function App() {
           <ModuleGrid />
           <BotsPanel />
           <InventoryPanel />
+          <MissionLog />
         </div>
         <div className="space-y-3">
           <PlanQueue />

@@ -6,7 +6,7 @@ import { checkLaunch, depart } from './launch';
 import { simulatePlan } from './plan';
 import { clockAt } from './time';
 import { sha256Hex, encodePlanCode, decodePlanCode } from '../security/integrity';
-import { OPTIMAL_QUEUE } from './nova';
+import { OPTIMAL_QUEUE, whatIf } from './nova';
 import type { Command, SimState } from './types';
 
 const c = (bot_id: string, action_id: string): Command => ({ bot_id, action_id });
@@ -160,5 +160,24 @@ describe('güvenlik', () => {
     const broken = code.slice(0, -1) + (code.endsWith('a') ? 'b' : 'a');
     expect((await decodePlanCode(broken, data, EXPECTED_DATA_SHA256)).ok).toBe(false);
     expect((await decodePlanCode('<script>', data, EXPECTED_DATA_SHA256)).ok).toBe(false);
+  });
+});
+
+describe('"Ne olurdu?" karşılaştırması', () => {
+  it('optimal plan Hızlı varyantıyla eşleşir; diğerlerinin farkı doğru', () => {
+    const rows = whatIf(data, run(OPTIMAL_QUEUE));
+    const by = Object.fromEntries(rows.map((r) => [r.id, r]));
+    expect(rows.filter((r) => r.mine).map((r) => r.id)).toEqual(['fast']);
+    expect([by.fast.dMin, by.fast.dOxygen, by.fast.dEnergy]).toEqual([0, 0, 0]);
+    expect([by.fast_comms.dMin, by.fast_comms.dOxygen, by.fast_comms.dEnergy]).toEqual([20, -20, -12]);
+    expect([by.eco.dMin, by.eco.dOxygen, by.eco.dEnergy]).toEqual([25, -50, 17]);
+    expect(by.eco_comms.arrival).toBe('03:55');
+  });
+  it('yaşam destek geç onarılırsa aynı seçimin en iyisi daha çok O₂ bırakır', () => {
+    const late = [c('scout', 'scan'), c('spark', 'power_fix'), c('spark', 'attitude_fix'), c('scout', 'calibrate'), c('patch', 'life_fast'), c('patch', 'dock_fix'), c('scout', 'verify')];
+    const fast = whatIf(data, run(late)).find((r) => r.id === 'fast')!;
+    expect(fast.mine).toBe(true);
+    expect(fast.dMin).toBe(0);
+    expect(fast.dOxygen).toBeGreaterThan(0);
   });
 });

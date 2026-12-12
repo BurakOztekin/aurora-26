@@ -2,7 +2,7 @@ import { roleLabel } from '../data/labels';
 import { Component, lazy, Suspense, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { data } from '../data/scenario';
 import { FAMILY_REPLIES } from '../data/story';
-import { gradeMission } from '../engine/nova';
+import { gradeMission, whatIf, type WhatIfRow } from '../engine/nova';
 import { clockAt, formatDuration } from '../engine/time';
 import { prefersReducedMotion, useStore } from '../state/store';
 
@@ -38,6 +38,48 @@ function webglAvailable(): boolean {
   }
 }
 
+const signed = (n: number, unit = '') => (n === 0 ? '±0' : `${n > 0 ? '+' : '−'}${Math.abs(n)}${unit}`);
+
+/** "Ne olurdu?": aynı başlangıçtan 4 varyantın sonucu, sizin sonucunuza göre farkıyla. */
+function WhatIfTable({ rows }: { rows: WhatIfRow[] }) {
+  const mineBetter = rows.find((r) => r.mine)?.dOxygen ?? 0;
+  return (
+    <details open className="mt-3 rounded-xl border border-ice/40 bg-ice/5 p-3">
+      <summary className="cursor-pointer text-sm font-bold">Ne olurdu? · aynı başlangıçtan 4 alternatif</summary>
+      <table className="mt-2 w-full text-[12px]">
+        <caption className="sr-only">Alternatif planların sizin sonucunuza göre farkı</caption>
+        <thead className="text-left text-[10.5px] uppercase tracking-wider text-muted">
+          <tr>
+            <th className="py-1 pr-2 font-semibold">Plan</th>
+            <th className="py-1 pr-2 text-right font-semibold">Varış</th>
+            <th className="py-1 pr-2 text-right font-semibold">Süre</th>
+            <th className="py-1 pr-2 text-right font-semibold">Enerji</th>
+            <th className="py-1 text-right font-semibold">O₂</th>
+          </tr>
+        </thead>
+        <tbody className="num">
+          {rows.map((r) => (
+            <tr key={r.id} className={`border-t border-line/60 ${r.mine ? 'bg-gold/10' : ''}`}>
+              <td className="py-1 pr-2 font-sans">
+                {r.label}
+                {r.mine && <span className="ml-1 text-gold">● sizin seçiminiz</span>}
+              </td>
+              <td className="py-1 pr-2 text-right">{r.arrival}</td>
+              <td className="whitespace-nowrap py-1 pr-2 text-right">{r.mine ? `${r.durationMin} dk` : signed(r.dMin, ' dk')}</td>
+              <td className="py-1 pr-2 text-right">{r.mine ? r.energy - r.dEnergy : signed(r.dEnergy)}</td>
+              <td className="py-1 text-right">{r.mine ? r.oxygen - r.dOxygen : signed(r.dOxygen)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="mt-1.5 text-[11px] text-muted">
+        Diğer satırlar sizin sonucunuza göre farktır (her biri NOVA'nın o seçimle bulduğu en iyi sıralama).
+        {mineBetter > 0 && ` Aynı seçimlerle daha iyi bir sıra ${mineBetter} O₂ daha bırakırdı.`}
+      </p>
+    </details>
+  );
+}
+
 const CONFETTI_COLORS = ['#fbbf24', '#7dd3fc', '#f8fafc', '#68d391'];
 
 export function FinaleOverlay() {
@@ -45,6 +87,7 @@ export function FinaleOverlay() {
   const finale = state.finale;
   const s = state.current;
   const grade = useMemo(() => (finale ? gradeMission(data, s) : null), [finale, s]);
+  const alternatives = useMemo(() => (finale ? whatIf(data, s) : []), [finale, s]);
   const reduced = prefersReducedMotion();
   const has3D = useMemo(() => webglAvailable(), []);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -131,6 +174,7 @@ export function FinaleOverlay() {
               </ul>
             </div>
           )}
+          {alternatives.length > 0 && <WhatIfTable rows={alternatives} />}
           <button
             type="button"
             onClick={() => dispatch({ type: 'RESET' })}
