@@ -23,7 +23,9 @@ export const MOOD_LABEL: Record<Mood, { icon: string; text: string }> = {
   home: { icon: '🥰', text: 'Eve dönüyor' },
 };
 
-export type Intent = 'greet' | 'status' | 'oxygen' | 'energy' | 'next' | 'time' | 'family' | 'cheer' | 'thanks' | 'unknown';
+export type Intent =
+  | 'greet' | 'status' | 'oxygen' | 'energy' | 'next' | 'time' | 'family' | 'cheer' | 'thanks'
+  | 'feeling' | 'robot' | 'module' | 'risk' | 'identity' | 'joke' | 'xmas' | 'food' | 'view' | 'yes' | 'unknown';
 
 /** Türkçe karakterleri sadeleştirir: "Oksijen NE DURUMDA?" → "oksijen ne durumda?" */
 export function normalizeTr(s: string): string {
@@ -38,16 +40,27 @@ export function normalizeTr(s: string): string {
     .replace(/₂/g, '2');
 }
 
+/** Sıra önemlidir: ilk eşleşen niyet kazanır ("korkma" teşvik, "korkuyor musun" duygu). */
 const INTENT_WORDS: [Intent, string[]][] = [
-  ['oxygen', ['oksijen', 'o2', 'nefes', 'hava', 'co2', 'filtre', 'yasam destek']],
-  ['energy', ['enerji', 'guc', 'batarya', 'elektrik', 'sigorta']],
-  ['next', ['ne yap', 'siradaki', 'sonraki', 'oneri', 'oner', 'yardim', 'hangi gorev', 'nereden basla', 'plan', 'tavsiye']],
-  ['time', ['saat', 'ne zaman', 'varis', 'ayrilis', 'zaman', 'kac dakika', 'sure']],
-  ['family', ['aile', 'anne', 'baba', 'cocuk', '=ev', '=eve', '=evde', '=evin', 'noel', 'mesaj', 'ozle', 'yilbasi']],
-  ['cheer', ['korkma', 'merak etme', 'basaracagiz', 'guven', 'dayan', 'yanindayiz', 'cesaret', 'iyi olacak']],
-  ['thanks', ['tesekkur', 'sagol', 'eyvallah', 'tesekkurler']],
-  ['status', ['durum', 'nasil gidiyor', 'ne alemde', 'rapor', 'nasilsin', 'iyi misin']],
-  ['greet', ['merhaba', 'selam', 'gunaydin', 'iyi aksamlar', '=hey', '=alo']],
+  ['thanks', ['tesekkur', 'sagol', 'eyvallah']],
+  ['cheer', ['korkma', 'merak etme', 'basaracagiz', 'basaracaksiniz', 'guvenin', 'dayan', 'yanindayiz', 'cesaret', 'iyi olacak', 'kurtaracagiz']],
+  ['feeling', ['heyecan', 'hissed', 'hissi', 'korku', 'korkuyor', 'korktu', 'mutlu', 'gergin', 'stres', 'endise', 'moral', 'uzgun', 'sikil', 'yorgun', 'keyif', 'kaygi', 'panik', 'sevin']],
+  ['oxygen', ['oksijen', 'o2', 'nefes', '=hava', 'co2', 'filtre', 'yasam destek']],
+  ['energy', ['enerji', 'guc', 'elektrik', 'sigorta']],
+  ['robot', ['robot', '=bot', 'botlar', 'spark', 'patch', 'scout', 'batarya', 'sarj']],
+  ['module', ['yonelim', 'itki', 'kalibr', 'kilit', 'kenetlen', 'iletisim', 'sinyal', 'anten', 'telsiz', 'modul', 'ariza', 'tamir', 'onari', 'onar']],
+  ['xmas', ['noel', 'yilbasi', 'hediye', '=kar', 'kardan', 'agac', '=sus', 'jingle', 'cam agaci']],
+  ['next', ['ne yap', 'siradaki', 'sonraki', 'oneri', 'oner', 'yardim', 'hangi gorev', 'nereden basla', 'plan', 'tavsiye', 'ne edelim', 'nasil yap']],
+  ['time', ['saat', 'ne zaman', 'varis', 'ayrilis', 'zaman', 'kac dakika', 'sure', 'yetisir', 'yetis']],
+  ['risk', ['risk', 'tehlike', 'basaramaz', 'ya olmazsa', 'sans', 'ihtimal', 'emin mi', 'tehlikede', 'guvende mi', 'olur mu']],
+  ['identity', ['kimsin', 'gorevin', 'ne is', 'kendini tanit', 'adin', 'uzmanlik', 'ne yapiyorsun']],
+  ['joke', ['saka', 'espri', 'komik', 'guldur', 'fikra']],
+  ['food', ['yemek', '=ac', 'acikt', 'cikolata', 'kahve', '=cay', 'yiyecek', 'aksam yeme']],
+  ['view', ['dunya', 'manzara', 'pencere', 'gokyuzu', 'yildizlar', 'gorunuyor']],
+  ['family', ['aile', 'anne', 'baba', 'cocuk', 'kardes', 'es ', '=ev', '=eve', '=evde', '=evin', 'mesaj', 'ozle', 'sevdik']],
+  ['status', ['durum', 'nasil gidiyor', 'ne alemde', 'rapor', 'nasilsin', 'iyi misin', 'naber', 'ne var ne yok']],
+  ['greet', ['merhaba', 'selam', 'gunaydin', 'iyi aksamlar', 'iyi geceler', '=hey', '=alo']],
+  ['yes', ['=evet', '=tamam', '=olur', 'anlasildi', '=peki', '=ok', '=okey', 'anladim']],
 ];
 
 /**
@@ -63,6 +76,21 @@ export function detectIntent(message: string): Intent {
   return 'unknown';
 }
 
+/** Mesajdaki modül adı → modül id */
+const MODULE_WORDS: [string, string[]][] = [
+  ['attitude', ['yonelim', 'itki', 'kalibr']],
+  ['dock', ['kilit', 'kenetlen']],
+  ['comms', ['iletisim', 'sinyal', 'anten', 'telsiz']],
+  ['life', ['yasam', 'filtre', 'oksijen']],
+  ['power', ['guc', 'sigorta', 'elektrik']],
+];
+
+export function detectModule(message: string): string | null {
+  const tokens = normalizeTr(message).split(/[^a-z0-9]+/).filter(Boolean);
+  for (const [id, words] of MODULE_WORDS) if (words.some((w) => tokens.some((t) => t.startsWith(w)))) return id;
+  return null;
+}
+
 export interface CrewContext {
   mood: Mood;
   oxygen: number;
@@ -75,6 +103,8 @@ export interface CrewContext {
   ready: boolean;
   reachable: boolean;
   next: Command | null;
+  /** En iyi planın kalan adımları */
+  plan: Command[];
   /** En iyi planla ayrılışta kalacak O₂ (yoksa null) */
   o2AtDeparture: number | null;
   /** Şimdiden en iyi planla tahmini varış (HH:mm UTC) */
@@ -118,6 +148,7 @@ export function crewContext(data: Dataset, state: SimState): CrewContext {
     ready: launch.ready,
     reachable,
     next: best?.commands[0] ?? null,
+    plan: best?.commands ?? [],
     o2AtDeparture: best ? best.finalState.oxygen : launch.ready ? state.oxygen : null,
     arrival,
     commsUp: state.modules.comms?.status === 'nominal',
@@ -134,6 +165,10 @@ interface Persona {
   cheer: string;
   thanks: string;
   unknown: string;
+  identity: string;
+  jokes: string[];
+  xmas: string;
+  food: string;
 }
 
 const PERSONAS: Record<string, Persona> = {
@@ -146,6 +181,10 @@ const PERSONAS: Record<string, Persona> = {
     cheer: 'Ekibime güveniyorum, size de güveniyorum; adım adım ilerleyelim.',
     thanks: 'Asıl teşekkürü siz hak ediyorsunuz görev kontrol; devam edelim.',
     unknown: 'Anlaşıldı görev kontrol; durum, oksijen ya da sıradaki adımı sorarsanız net cevap veririm.',
+    identity: 'Komutan Deniz Ayaz; ekibin güvenliği ve ayrılış kararı benim sorumluluğumda, her alanda öneri verebilirim.',
+    jokes: ['Uzayda en zor şey ne biliyor musunuz: Noel\'de bacası olmayan bir istasyona hediye getirmek.', 'Ekip bana komutan der, sıcak çikolata sırası gelince herkes komutan olur.'],
+    xmas: 'Noel\'i hep birlikte evde geçireceğiz, bu benim ekibime sözüm.',
+    food: 'Yemekten önce dönüş: önce ışıkları yakalım, sofrayı sonra konuşuruz.',
   },
   crew_02: {
     domains: ['power', 'comms'],
@@ -155,6 +194,10 @@ const PERSONAS: Record<string, Persona> = {
     cheer: 'Teşekkürler, sesinizi duymak iyi geldi; devreler kadar ben de sağlamım.',
     thanks: 'Ne demek, ışıklar yandıkça ben de ısınıyorum!',
     unknown: 'Bunu tam anlayamadım; güç, enerji ya da iletişimle ilgili her şeyi sorabilirsiniz.',
+    identity: 'Ben Ece, sistem mühendisiyim; güç dağıtımı ve iletişim benim alanım.',
+    jokes: ['Elektrikçi olarak söylüyorum: Noel ağacındaki ışıklar bile bizim sigortadan daha sağlam.', 'Bana \'enerjik\' derler; ama 30\'un altına inersem ben de kilitlenirim!'],
+    xmas: 'Evdeki ağacın ışıkları benim için açık bekliyor; hazırlık ağacımızın 10 ışığını da birlikte yakalım.',
+    food: 'Annemin Noel kurabiyeleri aklımda; ama önce güç hattı, sonra kurabiye.',
   },
   crew_03: {
     domains: ['attitude', 'dock'],
@@ -164,6 +207,10 @@ const PERSONAS: Record<string, Persona> = {
     cheer: 'Moral yerinde; rotayı çizdik, sadece doğru sırayla gitmemiz lazım.',
     thanks: 'Rica ederim; bir sıcak çikolata borçlusunuz ama.',
     unknown: 'Hmm, rota hesaplarında böyle bir terim yok; yönelim, kilit ya da varış saatini sorun.',
+    identity: 'Mert ben, uçuş mühendisiyim; yönelim, ayrılış kilidi ve dönüş rotası bende.',
+    jokes: ['Rota hesabı kolay; asıl zor olan sıcak çikolatayı sıfır yerçekiminde bardakta tutmak.', 'Kapsüle bir kızak çanı taktım; Dünya\'ya inerken herkes bizi duysun diye.'],
+    xmas: 'Kardan adam yapmayı çok özledim; burada kar yok, sadece yıldız tozu var.',
+    food: 'Sıcak çikolata ve marşmelov; eve varınca ilk iş bu, söz.',
   },
   crew_04: {
     domains: ['life'],
@@ -173,6 +220,10 @@ const PERSONAS: Record<string, Persona> = {
     cheer: 'Verilere bakınca umutluyum; sakin kalırsak hesap tutuyor.',
     thanks: 'Ben teşekkür ederim; ölçümleri sizinle paylaşmak güven veriyor.',
     unknown: 'Bunu ölçemiyorum; oksijen, CO₂ ya da yaşam destekle ilgili soruları cevaplayabilirim.',
+    identity: 'Selin ben, araştırma uzmanıyım; yaşam destek, CO₂ ve oksijen ölçümlerini ben takip ediyorum.',
+    jokes: ['Ölçtüm: Noel ruhu bu istasyonda yüzde yüz, CO₂ ise biraz fazla.', 'Bilimsel gerçek: hediye paketlerini sıfır yerçekiminde açmak iki kat sürüyor.'],
+    xmas: 'Noel sabahı ailemle yıldızlara bakıp onlara buradan nasıl göründüğünü anlatacağım.',
+    food: 'Menüde kurutulmuş yemek var; ama ölçümlerime göre ev yemeği moral değerini iki katına çıkarıyor.',
   },
 };
 
@@ -213,7 +264,68 @@ export function crewReply(data: Dataset, state: SimState, crewId: string, messag
   const nextBot = c.next ? data.bots.find((b) => b.id === c.next!.bot_id)?.name : undefined;
   const isExpert = (moduleId: string) => persona.domains === 'all' || persona.domains.includes(moduleId);
 
+  const moduleName = (id: string) => data.modules.find((m) => m.id === id)?.name ?? id;
+  const STATUS_TR: Record<string, string> = { critical: 'KRİTİK', blocked: 'KİLİTLİ', degraded: 'DÜŞÜK', nominal: 'NOMİNAL' };
+
   switch (intent) {
+    case 'feeling':
+      switch (mood) {
+        case 'excited':
+          return out('Heyecan mı? Kalbim küt küt atıyor; on ışığın onu da yandı, tek eksik sizin ayrılış onayınız!');
+        case 'hopeful':
+          return out(`Heyecanlıyım ama temkinliyim; ${c.lit}/10 ışık yandı, eksik: ${c.missing.slice(0, 2).join(', ')}.`);
+        case 'worried':
+          return out(`Açıkçası gerginim; en iyi sırayla bile ayrılışta yalnızca ${c.o2AtDeparture} O₂ kalıyor, eşik 60.`);
+        default:
+          return out(
+            crewId === 'crew_01'
+              ? `Komutan olarak sakinim; ${c.lit}/10 ışık yanıyor ve doğru sırayla varış ${c.arrival} UTC.`
+              : `Biraz heyecanlıyım ama sakinim; ${c.lit}/10 ışık yanıyor, doğru sırayla varış ${c.arrival} UTC.`,
+          );
+      }
+    case 'identity':
+      return out(persona.identity);
+    case 'joke':
+      return out(pick(persona.jokes, turn));
+    case 'xmas':
+      return out(persona.xmas);
+    case 'food':
+      return out(persona.food);
+    case 'view':
+      return out(`Pencereden Dünya pırıl pırıl görünüyor; doğru sırayla ${c.arrival} UTC'de oradayız.`);
+    case 'yes':
+      return out(c.ready ? 'Anlaşıldı; bütün ışıklar yanıyor, ayrılış onayı sizde.' : 'Anlaşıldı görev kontrol; hazır olduğunuzda sıradaki adımı sorun, plana ekleyelim.');
+    case 'risk':
+      if (c.ready) return out(`Risk kalmadı sayılır: on koşulun hepsi tamam, O₂ ${c.oxygen}; tek iş ayrılış onayı.`);
+      return out(
+        `Asıl risk oksijen: en iyi sırayla ayrılışta ${c.o2AtDeparture} O₂ kalıyor, eşik 60; yaşam destek gecikirse ayrılış kilitlenir.`,
+      );
+    case 'robot': {
+      const list = data.bots.map((b) => `${b.name} ${state.bots[b.id]?.battery ?? 0}`).join(', ');
+      const nb = c.next ? data.bots.find((b) => b.id === c.next!.bot_id)?.name : undefined;
+      return out(`Batarya durumu: ${list}; şarj yok, ${nb && nextAction ? `sıradaki iş «${nextAction.name}», robot ${nb}` : 'her görevi doğru robota verin'}.`);
+    }
+    case 'module': {
+      const mod = detectModule(message);
+      if (!mod) {
+        const bad = data.modules.filter((m) => state.modules[m.id] && state.modules[m.id].status !== 'nominal' && m.id !== 'hab');
+        if (!bad.length) return out('Bütün modüller nominal; arıza kalmadı görev kontrol.');
+        return out(`Arızalı modüller: ${bad.map((m) => `${m.name} (${STATUS_TR[state.modules[m.id].status]})`).join(', ')}.`);
+      }
+      const st = state.modules[mod]?.status ?? 'nominal';
+      if (st === 'nominal') return out(`«${moduleName(mod)}» nominal, o taraf tamam; sıradaki işlere bakalım.`);
+      const step = c.plan.find((cmd) => actionById(data, cmd.action_id)?.module_id === mod);
+      const act = step ? actionById(data, step.action_id) : undefined;
+      const expertId = DOMAIN_EXPERT[mod];
+      if (!act) return out(`«${moduleName(mod)}» şu an ${STATUS_TR[st]}; ayrılış için zorunlu değil, en iyi planda onarımı yok.`);
+      const bot = data.bots.find((b) => b.id === step!.bot_id)?.name;
+      const isNow = c.next && step === c.next;
+      const mine = persona.domains === 'all' || persona.domains.includes(mod);
+      if (isNow && mine)
+        return out(`«${moduleName(mod)}» ${STATUS_TR[st]}; tam sırası, «${act.name}» ${bot} ile yapılsın.`, { cmd: step!, label: `${act.name} · ${bot}` });
+      if (isNow) return out(`«${moduleName(mod)}» ${STATUS_TR[st]} ve sırası geldi: «${act.name}»; ayrıntıyı ${name(expertId)} anlatır.`);
+      return out(`«${moduleName(mod)}» ${STATUS_TR[st]}; onarımı «${act.name}», ama önce ${nextAction ? `«${nextAction.name}»` : 'önceki adımlar'} gerekiyor.`);
+    }
     case 'greet':
       return out(pick(persona.greet, turn));
     case 'family':
@@ -265,7 +377,12 @@ export function crewReply(data: Dataset, state: SimState, crewId: string, messag
     case 'status':
     case 'unknown':
     default: {
-      if (intent === 'unknown' && turn % 2 === 1) return out(persona.unknown);
+      if (intent === 'unknown')
+        return out(
+          turn % 2 === 1
+            ? persona.unknown
+            : `Bunu tam anlayamadım ama özetleyeyim: ${c.lit}/10 ışık yanıyor, O₂ ${c.oxygen}; duygularımı, riski, robotları ya da sıradaki adımı sorabilirsiniz.`,
+        );
       switch (mood) {
         case 'excited':
           return out(`On ışığın onu da yandı, O₂ ${c.oxygen}; kalbim küt küt atıyor, ayrılış onayını bekliyoruz!`);

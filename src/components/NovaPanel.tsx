@@ -1,3 +1,4 @@
+import { sameResourcesAsBase } from '../data/scenarios';
 import { useMemo } from 'react';
 import { data } from '../data/scenario';
 import { TRAP_QUEUE } from '../data/story';
@@ -102,7 +103,7 @@ export function NovaPanel() {
 
       <div className="mt-3 flex flex-wrap gap-2 border-t border-line pt-2">
         <span className="w-full text-[12px] uppercase tracking-wider text-muted">Senaryo ön ayarları (yalnızca kuyruğu doldurur)</span>
-        {state.scenarioId === 'base' && (
+        {sameResourcesAsBase(state.scenarioId) && (
         <button
           type="button"
           disabled={busy || !nothingDone}

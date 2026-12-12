@@ -5,7 +5,7 @@ import { BASE_DATA, setActiveData, type Dataset } from './scenario';
  * Kurallar, görevler, robotlar ve parçalar aynıdır; yalnızca başlangıç kaynakları değişir.
  * Değerler çözücüyle kalibre edildi (bkz. scenarios.test.ts).
  */
-export type ScenarioId = 'base' | 'o2_leak' | 'energy_crisis';
+export type ScenarioId = 'base' | 'o2_leak' | 'energy_crisis' | 'crew_talk';
 
 export interface Scenario {
   id: ScenarioId;
@@ -15,6 +15,8 @@ export interface Scenario {
   /** Neyin değiştiği, temel değerle birlikte */
   change: string;
   resources: Partial<Dataset['resources']>;
+  /** Astronotlarla sohbet ve ruh hali göstergesi açık mı */
+  crewChat?: boolean;
 }
 
 export const SCENARIOS: Scenario[] = [
@@ -39,7 +41,19 @@ export const SCENARIOS: Scenario[] = [
     change: `Enerji 175 (temel: ${BASE_DATA.resources.energy_units})`,
     resources: { energy_units: 175 },
   },
+  {
+    id: 'crew_talk',
+    name: 'İleri · Mürettebat durumları',
+    summary:
+      'Astronotların ruh hali kararlarınıza göre değişir. Onlara mesaj yazın; uzman olan astronot sıradaki adımı önerir.',
+    change: 'Kaynaklar temel senaryoyla aynı; astronotlarla sohbet açık',
+    resources: {},
+    crewChat: true,
+  },
 ];
+
+/** Kaynak değerleri temel senaryodan farklı mı (ön ayarlar ve karşılaştırmalar için) */
+export const sameResourcesAsBase = (id: ScenarioId) => Object.keys(scenarioById(id).resources).length === 0;
 
 export const scenarioById = (id: string): Scenario => SCENARIOS.find((s) => s.id === id) ?? SCENARIOS[0];
 

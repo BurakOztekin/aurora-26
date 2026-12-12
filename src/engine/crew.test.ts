@@ -24,7 +24,16 @@ describe('astronot cevabı', () => {
     expect(detectIntent('Selam Ece')).toBe('greet');
     expect(detectIntent('NASILSIN')).toBe('status');
     expect(detectIntent('Varış saatimiz kaç?')).toBe('time');
-    expect(detectIntent('evet')).toBe('unknown'); // "ev" ile karışmaz
+    expect(detectIntent('evet')).toBe('yes'); // "ev" (aile) ile karışmaz
+    expect(detectIntent('Heyecan var mı heyecan')).toBe('feeling');
+    expect(detectIntent('Korkuyor musun?')).toBe('feeling');
+    expect(detectIntent('Korkma, yanındayız')).toBe('cheer');
+    expect(detectIntent('Robotların bataryası nasıl?')).toBe('robot');
+    expect(detectIntent('Yönelim sistemi ne durumda?')).toBe('module');
+    expect(detectIntent('Kimsin sen?')).toBe('identity');
+    expect(detectIntent('Bir şaka yap')).toBe('joke');
+    expect(detectIntent('Noel planın ne?')).toBe('xmas');
+    expect(detectIntent('Risk ne kadar?')).toBe('risk');
   });
 
   it('başlangıçta sakin; komutan optimal planın ilk adımını önerir', () => {
@@ -66,11 +75,22 @@ describe('astronot cevabı', () => {
     expect(r.text).toContain('03:10');
   });
 
+  it('modül sorusunda sırası gelmişse uzman önerir, gelmemişse sırayı söyler', () => {
+    const s0 = createInitialState(data);
+    const early = crewReply(data, s0, 'crew_03', 'Yönelim ne durumda?');
+    expect(early.suggestion).toBeUndefined();
+    expect(early.text).toContain('önce');
+    const s = run(OPTIMAL_QUEUE.slice(0, 3)); // scan, power_fix, life_fast → sıradaki attitude_fix
+    const mert = crewReply(data, s, 'crew_03', 'Yönelim ne durumda?');
+    expect(mert.suggestion?.cmd.action_id).toBe('attitude_fix');
+    expect(crewReply(data, s0, 'crew_02', 'Heyecan var mı heyecan').text).toContain('heyecanlıyım');
+  });
+
   it('cevap tek cümledir ve girdiyi değiştirmez', () => {
     const s = createInitialState(data);
     const before = JSON.stringify(s);
     for (const id of ['crew_01', 'crew_02', 'crew_03', 'crew_04'])
-      for (const q of ['merhaba', 'oksijen?', 'enerji?', 'ne yapalım', 'ailen', 'teşekkürler', 'saat kaç', 'korkma', 'xyz']) {
+      for (const q of ['merhaba', 'oksijen?', 'enerji?', 'ne yapalım', 'ailen', 'teşekkürler', 'saat kaç', 'korkma', 'xyz', 'heyecan var mı', 'robotlar?', 'yönelim?', 'kimsin', 'şaka yap', 'noel', 'aç mısın', 'dünya görünüyor mu', 'risk?', 'tamam', 'arızalar neler']) {
         const t = crewReply(data, s, id, q).text;
         expect(t.replace(/[.!?]$/, '')).not.toMatch(/[.!?]\s/);
       }

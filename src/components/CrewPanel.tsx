@@ -1,6 +1,7 @@
 import { roleLabel } from '../data/labels';
 import { data } from '../data/scenario';
 import { FAMILY_REPLIES, MILESTONE_CREW } from '../data/story';
+import { scenarioById } from '../data/scenarios';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { crewContext, crewReply, MOOD_LABEL, type CrewReply, type Mood } from '../engine/crew';
 import { prefersReducedMotion, useStore } from '../state/store';
@@ -175,12 +176,13 @@ export function CrewPanel() {
   );
   if (s.departed) unlocked.add('crew_01');
   const commsUp = s.modules.comms?.status === 'nominal';
+  const chatOn = !!scenarioById(state.scenarioId).crewChat;
   const [chatWith, setChatWith] = useState<string | null>(null);
   const mood = useMemo(() => crewContext(data, s).mood, [s]);
   const moodOf = (id: string): Mood => (id === 'crew_01' && mood === 'scared' ? 'worried' : mood);
 
   return (
-    <Panel title="Mürettebat · aile mesajları ve sohbet" icon="👩‍🚀" id="crew" right={<span className="text-[12px] text-ok">4/4 güvende</span>}>
+    <Panel title={chatOn ? 'Mürettebat · durumlar ve sohbet' : 'Mürettebat · aile mesajları'} icon="👩‍🚀" id="crew" right={<span className="text-[12px] text-ok">4/4 güvende</span>}>
       <ul className="space-y-1.5">
         {data.crew.map((c) => (
           <li key={c.id} className="rounded-lg border border-line p-2">
@@ -188,6 +190,7 @@ export function CrewPanel() {
               <span className="text-[13px] font-semibold">{c.name}</span>
               <span className="text-[12px] text-muted">{roleLabel(c.role)} · <span className="text-ok">✓ güvende</span></span>
             </div>
+            {chatOn && (
             <div className="mt-0.5 flex items-center justify-between gap-2">
               <MoodTag mood={moodOf(c.id)} />
               <button
@@ -199,13 +202,14 @@ export function CrewPanel() {
                 💬 {chatWith === c.id ? 'Sohbet açık' : 'Mesaj yaz'}
               </button>
             </div>
+            )}
             {unlocked.has(c.id) ? (
               <p className="fade-in mt-0.5 text-[12px] italic text-gold">“{c.family_message}”</p>
             ) : (
               <p className="mt-0.5 text-[12.5px] text-muted">✉ {unlockHint(c.id)}</p>
             )}
             {commsUp && <p className="fade-in mt-0.5 text-[12px] text-ice">📡 Aileden: “{FAMILY_REPLIES[c.id]}”</p>}
-            {chatWith === c.id && <CrewChat key={`${c.id}-${state.scenarioId}`} crewId={c.id} onClose={() => setChatWith(null)} />}
+            {chatOn && chatWith === c.id && <CrewChat key={`${c.id}-${state.scenarioId}`} crewId={c.id} onClose={() => setChatWith(null)} />}
           </li>
         ))}
       </ul>
