@@ -4,6 +4,12 @@ import { FAMILY_REPLIES, MILESTONE_CREW } from '../data/story';
 import { useStore } from '../state/store';
 import { Panel } from './ui';
 
+function unlockHint(crewId: string): string {
+  const modId = Object.entries(MILESTONE_CREW).find(([, id]) => id === crewId)?.[0];
+  const mod = modId ? data.modules.find((m) => m.id === modId) : undefined;
+  return mod ? `Mesaj, «${mod.name}» nominal olunca açılacak.` : 'Mesaj, kapsül ayrılınca açılacak.';
+}
+
 export function CrewPanel() {
   const { state } = useStore();
   const s = state.current;
@@ -27,7 +33,7 @@ export function CrewPanel() {
             {unlocked.has(c.id) ? (
               <p className="fade-in mt-0.5 text-[12px] italic text-gold">“{c.family_message}”</p>
             ) : (
-              <p className="mt-0.5 text-[11.5px] text-muted">✉ Mesaj, bir onarım tamamlanınca açılacak.</p>
+              <p className="mt-0.5 text-[11.5px] text-muted">✉ {unlockHint(c.id)}</p>
             )}
             {commsUp && <p className="fade-in mt-0.5 text-[12px] text-ice">📡 Aileden: “{FAMILY_REPLIES[c.id]}”</p>}
           </li>
