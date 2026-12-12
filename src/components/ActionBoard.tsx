@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { data, partById, type RepairAction } from '../data/scenario';
 import { SKILL_LABEL } from '../data/labels';
 import { validateCommand } from '../engine/validate';
+import { oxygenRate } from '../engine/state';
 import { useStore } from '../state/store';
 import { Panel } from './ui';
 
@@ -37,6 +38,8 @@ function ActionCard({ action }: { action: RepairAction }) {
   const queued = state.queue.some((q) => q.action_id === action.id);
   const focused = state.focusAction === action.id;
   const departed = state.current.departed;
+  // O₂ maliyeti sabit değil: komuttan önceki duruma göre 2/dk (arızalı) ya da 1/dk
+  const o2Rate = oxygenRate(data, state.current);
 
   useEffect(() => {
     if (focused && ref.current) {
@@ -75,11 +78,15 @@ function ActionCard({ action }: { action: RepairAction }) {
         ) : null}
         {queued && !done ? <span className="rounded bg-ice/15 px-1.5 text-[11.5px] font-bold text-ice">PLANDA</span> : null}
       </div>
-      <dl className="num mt-1.5 grid grid-cols-4 gap-1 text-[12.5px]">
-        <div><dt className="sr-only">Süre</dt><dd>⏱ {action.duration_min} dk</dd></div>
-        <div><dt className="sr-only">Enerji</dt><dd>⚡ {action.energy_cost}</dd></div>
-        <div><dt className="sr-only">Batarya</dt><dd>🔋 {action.battery_cost}</dd></div>
-        <div><dt className="sr-only">Yetenek</dt><dd className="font-sans">{SKILL_LABEL[action.required_skill]}</dd></div>
+      <dl className="mt-1.5 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-[12.5px]">
+        <div title="Süre"><dt className="sr-only">Süre</dt><dd><span aria-hidden="true">⏱ </span><span className="num">{action.duration_min}</span> dk</dd></div>
+        <div title="İstasyon enerjisinden düşer"><dt className="sr-only">İstasyon enerjisi</dt><dd><span aria-hidden="true">⚡ </span><span className="num">{action.energy_cost}</span> <span className="text-muted">enerji</span></dd></div>
+        <div title={`Oksijen: ${action.duration_min} dk × ${o2Rate}/dk (yaşam desteği ${o2Rate === 2 ? 'arızalı' : 'onarıldı'})`}>
+          <dt className="sr-only">Oksijen</dt>
+          <dd><span className="num">−{action.duration_min * o2Rate}</span> <span className="text-muted">O₂</span></dd>
+        </div>
+        <div title="Görevi yapan robotun bataryasından düşer"><dt className="sr-only">Robot bataryası</dt><dd><span aria-hidden="true">🔋 </span><span className="num">{action.battery_cost}</span> <span className="text-muted">batarya</span></dd></div>
+        <div><dt className="sr-only">Gereken yetenek</dt><dd className="text-muted">{SKILL_LABEL[action.required_skill]}</dd></div>
       </dl>
       {parts && <p className="mt-0.5 text-[12.5px] text-muted">🎁 {parts}</p>}
       {!done && rejections.length > 0 && (
