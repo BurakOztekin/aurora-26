@@ -1,0 +1,46 @@
+import { StoreProvider } from './state/store';
+import { TopBar } from './components/TopBar';
+import { AlertsPanel, BotsPanel, InventoryPanel, ModuleGrid } from './components/StationPanels';
+import { ActionBoard } from './components/ActionBoard';
+import { PlanQueue } from './components/PlanQueue';
+import { ResourceChart } from './components/ResourceChart';
+import { NovaPanel } from './components/NovaPanel';
+import { ReadinessTree } from './components/ReadinessTree';
+import { CrewPanel } from './components/CrewPanel';
+import { FinaleOverlay } from './components/FinaleOverlay';
+import { Briefing, Footer, Snowfall, Toasts } from './components/Chrome';
+
+export default function App() {
+  return (
+    <StoreProvider>
+      <div className="starfield" aria-hidden="true" />
+      <Snowfall />
+      <a href="#queue-title" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-ice focus:px-3 focus:py-1 focus:text-space-950">
+        Plan kuyruğuna atla
+      </a>
+      <TopBar />
+      <Briefing />
+      <main className="relative z-10 mx-auto grid max-w-[1680px] gap-3 px-3 pt-3 lg:grid-cols-[minmax(280px,0.9fr)_minmax(420px,1.45fr)_minmax(300px,1fr)]">
+        <div className="space-y-3">
+          <AlertsPanel />
+          <ModuleGrid />
+          <BotsPanel />
+          <InventoryPanel />
+        </div>
+        <div className="space-y-3">
+          <PlanQueue />
+          <ResourceChart />
+          <ActionBoard />
+        </div>
+        <div className="space-y-3">
+          <ReadinessTree />
+          <NovaPanel />
+          <CrewPanel />
+        </div>
+      </main>
+      <Footer />
+      <Toasts />
+      <FinaleOverlay />
+    </StoreProvider>
+  );
+}
