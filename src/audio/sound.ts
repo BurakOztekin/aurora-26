@@ -3,6 +3,8 @@
  * Varsayılan kapalıdır; yalnızca kullanıcı "Ses" düğmesine basınca açılır.
  */
 let ctx: AudioContext | null = null;
+/** Ana çıkış: sınırlayıcı (kompresör) sayesinde üst üste binen notalar bozulmaz. */
+let master: AudioNode | null = null;
 let enabled = false;
 
 export function isSoundEnabled(): boolean {
@@ -36,7 +38,19 @@ export function setSoundEnabled(on: boolean): void {
   enabled = on;
   if (!on) return;
   try {
-    ctx ??= new AudioContext();
+    if (!ctx) {
+      ctx = new AudioContext();
+      const limiter = ctx.createDynamicsCompressor();
+      limiter.threshold.value = -18;
+      limiter.ratio.value = 20;
+      limiter.attack.value = 0.001;
+      limiter.knee.value = 0;
+      limiter.release.value = 0.2;
+      const gain = ctx.createGain();
+      gain.gain.value = 1.2;
+      gain.connect(limiter).connect(ctx.destination);
+      master = gain;
+    }
     ensureRunning();
     hookGestures();
   } catch {
@@ -45,15 +59,15 @@ export function setSoundEnabled(on: boolean): void {
 }
 
 /** Zil sesi: temel ton + yüksek armonik, hızlı sönümlenen zarf. */
-function bell(freq: number, at: number, dur = 0.9, vol = 0.12) {
-  if (!ctx) return;
+function bell(freq: number, at: number, dur = 0.9, vol = 0.3) {
+  if (!ctx || !master) return;
   ensureRunning();
   const t0 = ctx.currentTime + at;
   const out = ctx.createGain();
   out.gain.setValueAtTime(0.0001, t0);
   out.gain.exponentialRampToValueAtTime(vol, t0 + 0.01);
   out.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-  out.connect(ctx.destination);
+  out.connect(master);
   for (const [mult, level] of [
     [1, 1],
     [2.76, 0.25],
@@ -82,14 +96,14 @@ export function playLight(index: number): void {
 /** Görev tamamlandı: kısa, yumuşak tık. */
 export function playTick(): void {
   if (!enabled) return;
-  bell(1318.51, 0, 0.25, 0.05);
+  bell(1318.51, 0, 0.25, 0.14);
 }
 
 /** Komut reddedildi: alçak, iki notalı inen ton (alarm değil, uyarı). */
 export function playReject(): void {
   if (!enabled) return;
-  bell(392, 0, 0.35, 0.08);
-  bell(311.13, 0.14, 0.45, 0.08);
+  bell(392, 0, 0.35, 0.22);
+  bell(311.13, 0.14, 0.45, 0.22);
 }
 
 /** Kapsül ayrıldı: geleneksel "Jingle Bells" nakaratı (1857, kamu malı). */
@@ -104,7 +118,7 @@ export function playJingle(): void {
   ];
   let t = 0.15;
   for (const [f, len] of notes) {
-    bell(f, t, Math.max(0.5, len * q * 1.6), 0.11);
+    bell(f, t, Math.max(0.5, len * q * 1.6), 0.28);
     t += len * q;
   }
 }
