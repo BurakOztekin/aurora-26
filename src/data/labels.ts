@@ -35,3 +35,11 @@ export const MODULE_ICON: Record<string, string> = {
 };
 
 export const PART_ICON = '🎁';
+
+export const ROLE_LABEL: Record<string, string> = {
+  Commander: 'Komutan',
+  'Systems Engineer': 'Sistem Mühendisi',
+  'Flight Engineer': 'Uçuş Mühendisi',
+  'Research Specialist': 'Araştırma Uzmanı',
+};
+export const roleLabel = (role: string) => ROLE_LABEL[role] ?? role;

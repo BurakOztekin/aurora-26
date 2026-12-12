@@ -1,4 +1,7 @@
-import type { Dataset } from '../data/scenario';
+import { actionById, type Dataset } from '../data/scenario';
+import { STATUS_LABEL } from '../data/labels';
+
+const CAPSULE_LABEL: Record<string, string> = { ready: 'HAZIR' };
 import { clockAt } from './time';
 import type { LaunchCheck, LaunchCheckId, LaunchStatus, SimState } from './types';
 
@@ -20,13 +23,13 @@ export function checkLaunch(data: Dataset, state: SimState): LaunchStatus {
     id: 'capsule',
     label: 'Kapsül hazır',
     ok: capsuleOk,
-    detail: state.departed ? 'Kapsül ayrıldı' : `Durum: ${data.mission.capsule_status}`,
+    detail: state.departed ? 'Kapsül ayrıldı' : `Durum: ${CAPSULE_LABEL[data.mission.capsule_status] ?? data.mission.capsule_status}`,
   });
 
   for (const [id, modId, label] of MODULE_CHECKS) {
     if (!data.launch_requirements.required_module_ids.includes(modId)) continue;
     const st = state.modules[modId]?.status;
-    checks.push({ id, label, ok: st === 'nominal', detail: `Durum: ${st}` });
+    checks.push({ id, label, ok: st === 'nominal', detail: `Durum: ${st ? STATUS_LABEL[st] ?? st : 'bilinmiyor'}` });
   }
 
   const verifyOk = data.launch_requirements.required_completed_action_ids.every((a) => state.completed.includes(a));
@@ -34,7 +37,9 @@ export function checkLaunch(data: Dataset, state: SimState): LaunchStatus {
     id: 'act_verify',
     label: 'Dönüş kontrol listesi doğrulandı',
     ok: verifyOk,
-    detail: verifyOk ? 'SCOUT doğruladı' : 'verify görevi bekleniyor',
+    detail: verifyOk
+      ? 'SCOUT doğrulamayı tamamladı'
+      : `«${data.launch_requirements.required_completed_action_ids.map((a) => actionById(data, a)?.name ?? a).join(', ')}» görevi bekleniyor`,
   });
 
   const safe = data.crew.filter((c) => c.status === data.launch_requirements.crew_status).length;

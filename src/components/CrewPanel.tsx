@@ -1,3 +1,4 @@
+import { roleLabel } from '../data/labels';
 import { data } from '../data/scenario';
 import { FAMILY_REPLIES, MILESTONE_CREW } from '../data/story';
 import { useStore } from '../state/store';
@@ -21,7 +22,7 @@ export function CrewPanel() {
           <li key={c.id} className="rounded-lg border border-line p-2">
             <div className="flex items-center justify-between">
               <span className="text-[13px] font-semibold">{c.name}</span>
-              <span className="text-[11px] text-muted">{c.role} · <span className="text-ok">✓ güvende</span></span>
+              <span className="text-[11px] text-muted">{roleLabel(c.role)} · <span className="text-ok">✓ güvende</span></span>
             </div>
             {unlocked.has(c.id) ? (
               <p className="fade-in mt-0.5 text-[12px] italic text-gold">“{c.family_message}”</p>

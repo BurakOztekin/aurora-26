@@ -1,3 +1,4 @@
+import { roleLabel } from '../data/labels';
 import { Component, lazy, Suspense, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { data } from '../data/scenario';
 import { FAMILY_REPLIES } from '../data/story';
@@ -136,7 +137,7 @@ export function FinaleOverlay() {
               style={{ animationDelay: `${1.2 + i * 0.9}s` }}
             >
               <div className="text-[13px] font-semibold">
-                {c.name} <span className="font-normal text-muted">· {c.role}</span>
+                {c.name} <span className="font-normal text-muted">· {roleLabel(c.role)}</span>
               </div>
               <p className="text-[13px] italic text-gold">“{c.family_message}”</p>
               {commsUp && <p className="text-[12px] text-ice">📡 “{FAMILY_REPLIES[c.id]}”</p>}

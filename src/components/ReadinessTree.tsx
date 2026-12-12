@@ -8,10 +8,10 @@ import { Panel } from './ui';
 
 /** Ağaçtaki 10 ışığın konumları (koşul sırasıyla). */
 const BULBS: [number, number][] = [
-  [100, 52],
-  [84, 82], [118, 86],
-  [70, 116], [102, 120], [134, 112],
-  [58, 152], [88, 158], [118, 156], [146, 150],
+  [100, 64],
+  [88, 86], [114, 90],
+  [78, 120], [102, 126], [124, 118],
+  [60, 156], [88, 162], [116, 161], [142, 154],
 ];
 
 function ConfirmDialog({ onConfirm, onCancel }: { onConfirm: () => void; onCancel: () => void }) {
@@ -62,7 +62,7 @@ export function ReadinessTree() {
         <svg viewBox="0 0 200 210" className="w-full" role="img" aria-label={`Hazırlık ağacı: ${lit} / ${launch.checks.length} koşul sağlandı${launch.ready ? ', yıldız yandı' : ''}`}>
           <rect x="90" y="182" width="20" height="22" rx="3" fill="#7c4a24" />
           <path d="M100 30 L150 100 H128 L172 175 H28 L72 100 H50 Z" fill="#2F855A" stroke="#68d391" strokeOpacity="0.35" />
-          <path d="M60 110 Q100 130 140 104 M48 150 Q100 175 152 146" stroke="#f8fafc55" strokeWidth="2" fill="none" />
+          <path d="M78 120 Q102 134 124 118 M60 156 Q100 172 142 154" stroke="#f8fafc55" strokeWidth="2" fill="none" />
           <polygon
             points="100,6 106,22 123,22 109,32 114,48 100,38 86,48 91,32 77,22 94,22"
             fill={launch.ready ? '#FBBF24' : '#3b4566'}
